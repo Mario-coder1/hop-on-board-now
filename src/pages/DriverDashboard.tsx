@@ -127,25 +127,25 @@ const DriverDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-32 md:pb-8 overflow-x-hidden">
+    <div className="min-h-screen bg-background dashboard-page pb-32 md:pb-8 overflow-x-hidden">
       <Navigation />
 
-      <div className="container mx-auto px-3 sm:px-4 pt-4 pb-6 sm:pt-8 max-w-full">
+      <div className="dashboard-content mx-auto px-4 sm:px-6 pt-6 pb-8 sm:pt-10">
         {/* HERO HEADER — editorial */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-5 sm:mb-10"
+          className="dashboard-heading mb-6 sm:mb-8"
         >
-          <p className="section-label mb-2 truncate">Driver · {formatDbDate(new Date().toISOString(), 'EEEE, d. MMM', { locale: sk })}</p>
+          <p className="section-label mb-2 truncate">Vodič · {formatDbDate(new Date().toISOString(), 'EEEE, d. MMM', { locale: sk })}</p>
           <div className="flex items-end justify-between gap-2 sm:gap-3">
-            <h1 className="text-[26px] xs:text-[32px] sm:text-[56px] leading-[0.95] font-bold tracking-[-0.04em] min-w-0 break-words">
-              Ahoj,<br />
-              <span className="text-muted-foreground truncate block">{profile?.full_name?.split(' ')[0]}.</span>
+            <h1 className="text-3xl sm:text-5xl leading-tight font-bold tracking-normal min-w-0 break-words">
+              Ahoj,{' '}
+              <span className="text-primary break-words">{profile?.full_name?.split(' ')[0]}.</span>
             </h1>
             <Link to="/create-ride" className="shrink-0">
-              <Button size="sm" className="gap-1.5 rounded-full sm:size-lg sm:gap-2">
+              <Button size="sm" className="gap-2 rounded-lg h-11 px-4 sm:px-5">
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Nová jazda</span>
                 <span className="sm:hidden text-xs">Nová</span>
@@ -163,31 +163,33 @@ const DriverDashboard: React.FC = () => {
           className="mb-6"
         >
           {isTracking ? (
-            <button
+            <Button
+              variant="outline"
               onClick={stopTracking}
-              className="w-full card-ink rounded-2xl px-5 py-4 flex items-center justify-between text-left transition-all active:scale-[0.99]"
+              className="dashboard-tracking dashboard-tracking-active w-full h-auto whitespace-normal rounded-lg px-4 sm:px-5 py-4 flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-3">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-background opacity-60" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-background" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success" />
                 </span>
                 <div>
                   <p className="text-sm font-semibold tracking-tight">Live · zdieľaš polohu</p>
-                  <p className="text-[11px] text-background/60 mt-0.5">Pasažieri ťa vidia v reálnom čase</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">Pasažieri ťa vidia v reálnom čase</p>
                 </div>
               </div>
-              <span className="text-[11px] text-background/70 flex items-center gap-1.5 uppercase tracking-wider">
+              <span className="text-[11px] text-success flex items-center gap-1.5 uppercase tracking-wider">
                 <CircleOff className="w-3.5 h-3.5" /> Stop
               </span>
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="outline"
               onClick={startTracking}
-              className="w-full card-mono px-5 py-4 flex items-center justify-between text-left active:scale-[0.99] transition-all hover:border-foreground/40"
+              className="dashboard-tracking w-full h-auto whitespace-normal rounded-lg px-4 sm:px-5 py-4 flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                   <Radio className="w-4 h-4 text-foreground" />
                 </div>
                 <div>
@@ -196,7 +198,7 @@ const DriverDashboard: React.FC = () => {
                 </div>
               </div>
               <ArrowUpRight className="w-4 h-4 text-foreground" />
-            </button>
+            </Button>
           )}
         </motion.div>
 
@@ -204,7 +206,7 @@ const DriverDashboard: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border rounded-2xl overflow-hidden mb-6 sm:mb-8"
+          className="dashboard-stats grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-10"
         >
           {[
             { label: 'Aktívne', value: activeRides.length, icon: Car },
@@ -212,12 +214,12 @@ const DriverDashboard: React.FC = () => {
             { label: 'Jázd', value: profile?.total_rides || 0, icon: TrendingUp },
             { label: 'Rating', value: (profile?.rating?.toFixed(1) || '5.0'), icon: Star, suffix: '★' }
           ].map((stat) => (
-            <div key={stat.label} className="bg-card p-3 sm:p-5 min-w-0">
+            <div key={stat.label} className="border-b border-border pb-4 min-w-0">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-1">
                 <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.1em] sm:tracking-[0.12em] text-muted-foreground font-semibold truncate">{stat.label}</p>
-                <stat.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground shrink-0" strokeWidth={1.6} />
+                <stat.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" strokeWidth={1.6} />
               </div>
-              <p className="display-mono text-2xl sm:text-4xl text-foreground leading-none truncate">
+              <p className="tabular-nums text-3xl sm:text-4xl font-semibold text-foreground leading-none truncate">
                 {stat.value}{(stat as any).suffix && <span className="text-sm sm:text-base text-muted-foreground ml-1">{(stat as any).suffix}</span>}
               </p>
             </div>
@@ -238,7 +240,7 @@ const DriverDashboard: React.FC = () => {
               <h2 className="text-lg font-bold tracking-tight">Žiadosti</h2>
               <span className="text-xs text-muted-foreground tabular-nums">{requests.length} pending</span>
             </div>
-            <div className="card-mono divide-y divide-border overflow-hidden">
+            <div className="divide-y divide-border border-y border-border">
               {requests.slice(0, 3).map((request) => (
                 <div key={request.id} className="p-4 sm:p-5">
                   <div className="flex items-center gap-3 mb-3">
@@ -259,10 +261,10 @@ const DriverDashboard: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" className="flex-1 rounded-full" onClick={() => handleRequest(request.id, 'accepted')}>
+                    <Button size="sm" className="flex-1 rounded-lg" onClick={() => handleRequest(request.id, 'accepted')}>
                       Prijať
                     </Button>
-                    <Button size="sm" variant="outline" className="flex-1 rounded-full" onClick={() => handleRequest(request.id, 'rejected')}>
+                    <Button size="sm" variant="outline" className="flex-1 rounded-lg" onClick={() => handleRequest(request.id, 'rejected')}>
                       Odmietnuť
                     </Button>
                   </div>
@@ -277,20 +279,21 @@ const DriverDashboard: React.FC = () => {
           </motion.div>
         )}
 
+        <div className="dashboard-layout">
         {/* MAP */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-8"
+          className="dashboard-map-section"
         >
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-lg font-bold tracking-tight">Mapa</h2>
             <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Live</span>
           </div>
-          <div className="card-mono overflow-hidden">
+          <div className="dashboard-map overflow-hidden">
             <Map
-              className="h-[280px] sm:h-[360px]"
+              className="h-[280px] lg:h-[460px]"
               markers={mapMarkers}
               zoom={8}
               showRoute={activeRides.length > 0}
@@ -307,6 +310,7 @@ const DriverDashboard: React.FC = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
+          className="dashboard-rides-section min-w-0"
         >
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-lg font-bold tracking-tight">Tvoje jazdy</h2>
@@ -316,39 +320,39 @@ const DriverDashboard: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid xl:grid-cols-2 gap-4">
               {[1, 2].map((i) => (
-                <div key={i} className="card-mono p-5 animate-pulse">
+                <div key={i} className="dashboard-ride-card p-5 animate-pulse">
                   <div className="h-4 bg-muted rounded w-3/4 mb-4" />
                   <div className="h-4 bg-muted rounded w-1/2" />
                 </div>
               ))}
             </div>
           ) : activeRides.length === 0 ? (
-            <div className="card-mono p-10 sm:p-14 text-center">
+            <div className="dashboard-empty py-10 sm:py-14 text-center">
               <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
                 <Car className="w-6 h-6 text-foreground" strokeWidth={1.6} />
               </div>
               <h3 className="text-base font-semibold tracking-tight mb-1">Žiadne aktívne jazdy</h3>
               <p className="text-sm text-muted-foreground mb-5">Vytvor jazdu a začni zarábať</p>
               <Link to="/create-ride">
-                <Button size="sm" className="rounded-full">Vytvoriť jazdu</Button>
+                <Button size="sm" className="rounded-lg">Vytvoriť jazdu</Button>
               </Link>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid xl:grid-cols-2 gap-4">
               {activeRides.slice(0, 6).map((ride) => {
                 const time = formatDbDate(ride.departure_time, 'HH:mm', { locale: sk });
                 const date = formatDbDate(ride.departure_time, 'd. MMM', { locale: sk });
                 return (
-                    <div key={ride.id} className="card-mono max-w-full overflow-hidden p-3 sm:p-5 hover:border-foreground/40 transition-colors">
+                    <div key={ride.id} className="dashboard-ride-card max-w-full overflow-hidden p-3 sm:p-5 hover:border-foreground/40 transition-colors">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
                       <div className="flex items-center gap-2 text-[11px] text-muted-foreground min-w-0">
                         <Clock className="w-3 h-3 shrink-0" />
                         <span className="tabular-nums uppercase tracking-wider font-medium truncate">{date}</span>
                         {ride.status === 'in_progress' && (
-                          <Badge className="bg-foreground text-background h-4 px-1.5 text-[9px] rounded-sm font-mono uppercase shrink-0">
+                          <Badge className="bg-success/10 text-success h-4 px-1.5 text-[9px] rounded-sm font-mono uppercase shrink-0">
                             Live
                           </Badge>
                         )}
@@ -381,12 +385,12 @@ const DriverDashboard: React.FC = () => {
                       </span>
                       <div className="grid grid-cols-2 gap-1.5 min-w-0 w-full sm:justify-self-end sm:w-auto">
                         <Link to={`/ride/${ride.id}`} className="min-w-0">
-                          <Button variant="outline" size="sm" className="h-8 w-full min-w-0 px-2.5 text-[11px] rounded-full">
+                          <Button variant="outline" size="sm" className="h-8 w-full min-w-0 px-2.5 text-[11px] rounded-lg">
                             Detail
                           </Button>
                         </Link>
                         <Link to={`/manage-passengers/${ride.id}`} className="min-w-0">
-                          <Button size="sm" className="h-8 w-full min-w-0 px-2.5 text-[11px] rounded-full">
+                          <Button size="sm" className="h-8 w-full min-w-0 px-2.5 text-[11px] rounded-lg">
                             Pasažieri
                           </Button>
                         </Link>
@@ -399,6 +403,7 @@ const DriverDashboard: React.FC = () => {
             </div>
           )}
         </motion.div>
+        </div>
       </div>
     </div>
   );

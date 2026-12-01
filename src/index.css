@@ -508,3 +508,93 @@
 .mapboxgl-popup-close-button {
   @apply text-xl p-2;
 }
+
+
+/* Main dashboards: isolated surfaces preserve every other screen's styling. */
+.min-h-screen.dashboard-page {
+  background-image: none !important;
+}
+.dashboard-content {
+  max-width: 1280px;
+}
+.dashboard-page h1,
+.dashboard-page h2,
+.dashboard-page h3,
+.dashboard-page p,
+.dashboard-page span,
+.dashboard-page button,
+.dashboard-page .display-mono {
+  letter-spacing: 0;
+}
+.dashboard-heading {
+  border-bottom: 1px solid hsl(var(--border));
+  padding-bottom: 1.5rem;
+}
+.dashboard-page .section-label {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.6875rem;
+}
+.dashboard-search,
+.dashboard-ride-card,
+.dashboard-map {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.dashboard-search {
+  border-color: hsl(var(--primary) / 0.25);
+  box-shadow: var(--shadow-md);
+}
+.dashboard-ride-card:hover {
+  border-color: hsl(var(--primary) / 0.5);
+}
+.dashboard-ride-live {
+  border-left: 3px solid hsl(var(--success));
+}
+.dashboard-tracking {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  box-shadow: none;
+}
+.dashboard-tracking-active {
+  background: hsl(var(--success) / 0.06);
+  border-color: hsl(var(--success) / 0.3);
+}
+.dashboard-pin {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.dashboard-empty {
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.dashboard-page .dashboard-map-section {
+  min-width: 0;
+}
+.dashboard-page .dashboard-map-section .dashboard-map:hover {
+  transform: none;
+}
+@media (min-width: 1024px) {
+  .dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .dashboard-map-section {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 6rem;
+  }
+  .dashboard-rides-section {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

@@ -1,3 +1,6 @@
+# Modernejšie hlavné obrazovky
+- [x] Zmenený iba vzhľad vodiča a cestujúceho; prihlásené obrazovky overené na telefóne, tablete a počítači bez pretečenia, mapy aj reálne jazdy sa načítajú. Otvorenie existujúceho detailu a formulára novej jazdy funguje, tmavé zobrazenie overené, 15 regresných testov prešlo; rezervácie, platby ani zdieľanie GPS neboli vykonané.
+
 # Otvorenie hromadného upozornenia
 # Modernejší návod
 - [x] Návod má interaktívne kroky pre obe roly, zväčšenie obrázkov appky, aktuálne vysvetlenie platieb, otázky a PDF odkazy. Prihlásené prepínanie krokov, obe roly, zväčšenie a mobil bez pretečenia overené; 15 regresných testov prešlo, zostavenie bez chýb.

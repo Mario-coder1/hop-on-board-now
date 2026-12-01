@@ -179,21 +179,21 @@ const PassengerDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-32 md:pb-8 overflow-x-hidden">
+    <div className="min-h-screen bg-background dashboard-page pb-32 md:pb-8 overflow-x-hidden">
       <Navigation />
 
-      <div className="container mx-auto px-3 sm:px-4 pt-4 pb-6 sm:pt-8 max-w-full">
+      <div className="dashboard-content mx-auto px-4 sm:px-6 pt-6 pb-8 sm:pt-10">
         {/* HERO */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-4 sm:mb-10"
+          className="dashboard-heading mb-6 sm:mb-8"
         >
           <p className="section-label mb-2 truncate">Pasažier · {formatDbDate(new Date().toISOString(), 'EEEE, d. MMM', { locale: sk })}</p>
-          <h1 className="text-[24px] xs:text-[28px] sm:text-[56px] leading-[0.95] font-bold tracking-[-0.04em] break-words">
-            Kam dnes,<br />
-            <span className="text-muted-foreground truncate block">{profile?.full_name?.split(' ')[0]}?</span>
+          <h1 className="text-3xl sm:text-5xl leading-tight font-bold tracking-normal break-words">
+            Kam dnes,{' '}
+            <span className="text-primary break-words">{profile?.full_name?.split(' ')[0]}?</span>
           </h1>
         </motion.div>
 
@@ -206,20 +206,20 @@ const PassengerDashboard: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mb-6"
           >
-            <div className="card-ink rounded-2xl p-3 sm:p-5">
+            <div className="dashboard-pin rounded-lg p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center shrink-0">
-                  <KeyRound className="w-4 h-4 sm:w-5 sm:h-5 text-background" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-foreground/10 flex items-center justify-center shrink-0">
+                  <KeyRound className="w-4 h-4 sm:w-5 sm:h-5 text-primary-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[10px] uppercase tracking-[0.12em] text-background/60 font-semibold mb-0.5">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-primary-foreground/80 font-semibold mb-0.5">
                     {activeRequest.status === 'driver_arrived' ? 'Vodič je na mieste · ukáž PIN' : 'Tvoj PIN pre vodiča'}
                   </p>
-                  <p className="display-mono text-2xl sm:text-4xl text-background tracking-[0.25em] leading-none">
+                  <p className="display-mono text-2xl sm:text-4xl text-primary-foreground tracking-[0.25em] leading-none">
                     {activeRequest.pin_code}
                   </p>
                   {activeRequest.ride && (
-                    <p className="text-[11px] text-background/60 mt-2 truncate">
+                    <p className="text-[11px] text-primary-foreground/80 mt-2 truncate">
                       {activeRequest.ride.origin_address} → {activeRequest.ride.destination_address}
                     </p>
                   )}
@@ -236,7 +236,7 @@ const PassengerDashboard: React.FC = () => {
                   Zobraziť QR
                 </Button>
                 <Link to={`/track/${activeRequest.id}`} className="flex-1">
-                  <Button variant="outline" size="sm" className="w-full gap-1 rounded-full bg-transparent border-background/30 text-background hover:bg-background/10 hover:text-background">
+                  <Button variant="outline" size="sm" className="w-full gap-1 rounded-full bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
                     Detail
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -261,28 +261,28 @@ const PassengerDashboard: React.FC = () => {
           transition={{ delay: 0.05 }}
           className="mb-8"
         >
-          <div className="card-mono p-1.5 sm:p-2">
+          <div className="dashboard-search p-2 sm:p-3">
             <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-1">
               <LocationSearchInput
                 value={searchFrom}
                 onChange={setSearchFrom}
                 placeholder="Odkiaľ?"
                 showGps
-                className="flex-1"
+                className="flex-1 min-w-0"
                 inputClassName="h-12 border-0 bg-transparent !shadow-none focus-visible:ring-0 text-[15px] font-medium"
-                leftDot={<div className="w-2 h-2 rounded-full bg-foreground" />}
+                leftDot={<div className="w-2 h-2 rounded-full bg-primary" />}
               />
               <div className="hidden sm:block w-px bg-border my-2" />
               <LocationSearchInput
                 value={searchTo}
                 onChange={setSearchTo}
                 placeholder="Kam?"
-                className="flex-1"
+                className="flex-1 min-w-0"
                 inputClassName="h-12 border-0 bg-transparent !shadow-none focus-visible:ring-0 text-[15px] font-medium"
-                leftDot={<div className="w-2 h-2 rounded-full border border-foreground" />}
+                leftDot={<div className="w-2 h-2 rounded-full border border-primary" />}
               />
               <Link to="/search" className="sm:shrink-0">
-                <Button size="lg" className="w-full sm:w-auto gap-2 h-12 rounded-full px-6">
+                <Button size="lg" className="w-full sm:w-auto gap-2 h-12 rounded-lg px-6">
                   <Search className="w-4 h-4" />
                   Hľadať
                 </Button>
@@ -291,26 +291,27 @@ const PassengerDashboard: React.FC = () => {
           </div>
         </motion.div>
 
+        <div className="dashboard-layout">
         {/* MAP */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mb-8"
+          className="dashboard-map-section"
         >
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-lg font-bold tracking-tight">Mapa jázd</h2>
             <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">{mapMarkers.length} live</span>
           </div>
-          <div className="card-mono overflow-hidden relative">
-            <Map className="h-[260px] sm:h-[420px]" markers={mapMarkers} onMarkerClick={handleMarkerClick} zoom={7} preferStatic={false} />
+          <div className="dashboard-map overflow-hidden relative">
+            <Map className="h-[260px] lg:h-[460px]" markers={mapMarkers} onMarkerClick={handleMarkerClick} zoom={7} preferStatic={false} />
             <AnimatePresence>
               {selectedMapRide && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12 }}
-                  className="absolute left-3 right-3 bottom-3 z-10 bg-background border border-border rounded-2xl p-4 shadow-2xl"
+                  className="absolute left-3 right-3 bottom-3 z-10 bg-background border border-border rounded-lg p-4 shadow-glass-lg"
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-12 h-12 rounded-full bg-muted overflow-hidden border border-border flex items-center justify-center font-semibold shrink-0">
@@ -322,7 +323,7 @@ const PassengerDashboard: React.FC = () => {
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-bold text-sm truncate">{selectedMapRide.driver?.full_name}</p>
                         {selectedMapRide.status === 'in_progress' && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase bg-foreground text-background px-1.5 py-0.5 rounded-sm">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase bg-success/10 text-success px-1.5 py-0.5 rounded-sm">
                             <Radio className="w-2 h-2" /> Live
                           </span>
                         )}
@@ -348,9 +349,9 @@ const PassengerDashboard: React.FC = () => {
                         </Button>
                       </div>
                     </div>
-                    <button onClick={() => setSelectedMapRideId(null)} className="text-muted-foreground hover:text-foreground shrink-0">
+                    <Button variant="ghost" size="icon" aria-label="Zavrieť detail jazdy" onClick={() => setSelectedMapRideId(null)} className="h-8 w-8 text-muted-foreground shrink-0">
                       <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </motion.div>
               )}
@@ -368,6 +369,7 @@ const PassengerDashboard: React.FC = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
+          className="dashboard-rides-section min-w-0"
         >
           <div className="flex items-baseline justify-between mb-4">
             <div>
@@ -382,20 +384,20 @@ const PassengerDashboard: React.FC = () => {
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-3xl border border-blue-200/50 bg-gradient-to-br from-blue-50 via-indigo-50/50 to-cyan-50/30 backdrop-blur-xl p-5 animate-pulse dark:border-white/10 dark:from-white/[0.04] dark:via-white/[0.02] dark:to-white/[0.04]">
+                <div key={i} className="dashboard-ride-card p-5 animate-pulse">
                   <div className="h-4 bg-foreground/10 rounded w-3/4 mb-3" />
                   <div className="h-4 bg-foreground/10 rounded w-1/2" />
                 </div>
               ))}
             </div>
           ) : filteredRides.length === 0 ? (
-            <div className="rounded-3xl border border-blue-200/50 bg-gradient-to-br from-blue-50/80 via-indigo-50/50 to-cyan-50/30 backdrop-blur-xl p-10 sm:p-14 text-center dark:border-white/10 dark:from-white/[0.04] dark:via-white/[0.02] dark:to-white/[0.04]">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-cyan-100 border border-blue-200/50 flex items-center justify-center mx-auto mb-4 shadow-sm dark:from-white/10 dark:to-white/5 dark:border-white/10">
-                <Search className="w-6 h-6 text-blue-600 dark:text-white" strokeWidth={1.6} />
+            <div className="dashboard-empty py-10 sm:py-14 text-center">
+              <div className="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <Search className="w-6 h-6 text-primary" strokeWidth={1.6} />
               </div>
               <h3 className="text-base font-bold tracking-tight mb-1">Žiadne jazdy</h3>
               <p className="text-sm text-muted-foreground mb-5">Skús upraviť vyhľadávanie</p>
-              <Button variant="outline" size="sm" className="rounded-full border-blue-200/60 hover:bg-blue-50 dark:border-white/15 dark:hover:bg-white/5" onClick={() => { setSearchFrom(''); setSearchTo(''); }}>
+              <Button variant="outline" size="sm" className="rounded-lg" onClick={() => { setSearchFrom(''); setSearchTo(''); }}>
                 Vymazať filtre
               </Button>
             </div>
@@ -405,45 +407,28 @@ const PassengerDashboard: React.FC = () => {
                 const time = formatDbDate(ride.departure_time, 'HH:mm', { locale: sk });
                 const date = formatDbDate(ride.departure_time, 'd. MMM', { locale: sk });
                 const isLive = ride.status === 'in_progress';
-                // Rotating soft color tints for visual variety
-                const tints = [
-                  { bg: 'from-blue-500/10 via-indigo-500/5 to-cyan-400/10', border: 'border-blue-400/30', orb1: 'bg-blue-400/20', orb2: 'bg-cyan-400/15', btn: 'bg-blue-600 hover:bg-blue-500' },
-                  { bg: 'from-violet-500/10 via-fuchsia-500/5 to-purple-400/10', border: 'border-violet-400/30', orb1: 'bg-violet-400/20', orb2: 'bg-fuchsia-400/15', btn: 'bg-violet-600 hover:bg-violet-500' },
-                  { bg: 'from-emerald-500/10 via-teal-500/5 to-green-400/10', border: 'border-emerald-400/30', orb1: 'bg-emerald-400/20', orb2: 'bg-teal-400/15', btn: 'bg-emerald-600 hover:bg-emerald-500' },
-                  { bg: 'from-amber-500/10 via-orange-500/5 to-yellow-400/10', border: 'border-amber-400/30', orb1: 'bg-amber-400/20', orb2: 'bg-orange-400/15', btn: 'bg-amber-600 hover:bg-amber-500' },
-                  { bg: 'from-rose-500/10 via-pink-500/5 to-red-400/10', border: 'border-rose-400/30', orb1: 'bg-rose-400/20', orb2: 'bg-pink-400/15', btn: 'bg-rose-600 hover:bg-rose-500' },
-                  { bg: 'from-sky-500/10 via-blue-500/5 to-indigo-400/10', border: 'border-sky-400/30', orb1: 'bg-sky-400/20', orb2: 'bg-indigo-400/15', btn: 'bg-sky-600 hover:bg-sky-500' },
-                ];
-                const tint = tints[index % tints.length];
                 return (
                   <motion.div
                     key={ride.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.04 * Math.min(index, 8), ease: [0.22, 1, 0.36, 1] }}
-                    whileHover={{ y: -3, scale: 1.01 }}
+                    whileHover={{ y: -2 }}
                   >
                     <Link to={`/ride/${ride.id}`} className="block">
-                      <div className={`relative overflow-hidden rounded-3xl border bg-gradient-to-br ${tint.bg} ${tint.border} backdrop-blur-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.14)] hover:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.22)] transition-all duration-300 cursor-pointer group dark:from-white/[0.06] dark:via-white/[0.03] dark:to-white/[0.06] dark:border-white/15`}>
-                        {/* Colorful decorative orbs */}
-                        <div className={`pointer-events-none absolute -top-20 -right-14 w-48 h-48 rounded-full ${tint.orb1} blur-3xl opacity-70 group-hover:opacity-100 transition-opacity`} />
-                        <div className={`pointer-events-none absolute -bottom-24 -left-12 w-52 h-52 rounded-full ${tint.orb2} blur-3xl opacity-60 group-hover:opacity-90 transition-opacity`} />
-                        {isLive && (
-                          <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-emerald-400/40" />
-                        )}
-
+                      <div className={`dashboard-ride-card relative overflow-hidden transition-colors duration-200 group ${isLive ? "dashboard-ride-live" : ""}`}>
                         <div className="relative p-4 sm:p-5">
                           {/* Top: date + LIVE + price */}
                           <div className="flex items-center justify-between mb-4 gap-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] bg-white/70 dark:bg-white/10 border border-white/60 dark:border-white/20 rounded-full px-3 py-1.5 backdrop-blur-sm shadow-sm">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-muted text-muted-foreground rounded-md px-2.5 py-1">
                                 <span className="tabular-nums text-foreground/80">{date}</span>
                               </span>
                               {isLive && (
-                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase bg-emerald-500 text-white px-2.5 py-1.5 rounded-full backdrop-blur-sm shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+                                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase bg-success/10 text-success px-2 py-1 rounded-md">
                                   <span className="relative flex w-2 h-2">
-                                    <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-80 animate-ping" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                                    <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-80 animate-ping" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
                                   </span>
                                   Live
                                 </span>
@@ -462,9 +447,9 @@ const PassengerDashboard: React.FC = () => {
                             <div className="flex flex-col items-center pt-1">
                               <span className="text-[11px] font-mono font-bold tabular-nums text-foreground">{time}</span>
                               <div className="flex flex-col items-center flex-1 my-2">
-                                <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-foreground to-foreground/70 ring-4 ring-foreground/10" />
-                                <div className="w-px flex-1 min-h-[22px] bg-gradient-to-b from-foreground/50 via-foreground/20 to-foreground/50 my-1.5" />
-                                <div className="w-2.5 h-2.5 rounded-full bg-background border-[2.5px] border-foreground" />
+                                <div className="w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary/10" />
+                                <div className="w-px flex-1 min-h-[22px] bg-border my-1.5" />
+                                <div className="w-2.5 h-2.5 rounded-full bg-background border-2 border-primary" />
                               </div>
                             </div>
                             <div className="flex-1 flex flex-col justify-between py-0.5 min-w-0">
@@ -477,7 +462,7 @@ const PassengerDashboard: React.FC = () => {
                           {/* Footer */}
                           <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/10 gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-white to-white/80 border-2 border-white/80 flex items-center justify-center text-foreground font-bold text-sm shrink-0 overflow-hidden shadow-md dark:from-white/10 dark:to-white/5 dark:border-white/20">
+                              <div className="relative w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center text-foreground font-semibold text-sm shrink-0 overflow-hidden">
                                 {ride.driver?.avatar_url ? (
                                   <img src={ride.driver.avatar_url} alt="" className="w-full h-full object-cover" />
                                 ) : (
@@ -487,7 +472,7 @@ const PassengerDashboard: React.FC = () => {
                               <div className="min-w-0">
                                 <p className="font-bold text-[13px] truncate tracking-tight leading-tight">{ride.driver?.full_name}</p>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                                  <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                                  <Star className="w-2.5 h-2.5 fill-warning text-warning" />
                                   <span className="tabular-nums font-bold text-foreground/80">{ride.driver?.rating?.toFixed(1) || '5.0'}</span>
                                   {ride.driver?.car_model && (
                                     <span className="truncate ml-1">· {ride.driver.car_model}</span>
@@ -496,11 +481,11 @@ const PassengerDashboard: React.FC = () => {
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-muted-foreground bg-white/60 dark:bg-white/10 border border-white/50 dark:border-white/15 rounded-full px-2.5 py-1.5 backdrop-blur-sm">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground bg-muted rounded-md px-2 py-1.5">
                                 <Users className="w-3 h-3" />
                                 <span className="tabular-nums">{segmentSearch.active ? segmentSearch.counts[ride.id] : ride.full_route_seats === 0 ? "Na časti trasy" : ride.full_route_seats ?? ride.available_seats}</span>
                               </span>
-                              <div className={`w-9 h-9 rounded-full ${tint.btn} text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg`}>
+                              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                               </div>
                             </div>
@@ -515,6 +500,7 @@ const PassengerDashboard: React.FC = () => {
             </div>
           )}
         </motion.div>
+        </div>
       </div>
     </div>
   );

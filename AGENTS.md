@@ -18,3 +18,5 @@
 - PWA observations use the existing global page-tracking lifecycle and built-in event pipeline with analytics consent and GPC respected; browser-local deduplication measures observed installations, not exact people or currently installed copies.
 - Store driver-selected live paths separately in rides.live_route_polyline, preserving fare/discovery geometry and all agreed endpoints; live maps subscribe to ride updates so rerouting never reprices reservations.
 - Whole-ride arrival uses the existing confirmed manual end handler only; never attach completion writes to GPS or location subscriptions, because city geocoding may point to a centre the driver does not visit.- CSP connect-src in index.html and public/_headers must allow the backend host (*.supabase.co and *.lovable.cloud, https and wss); the platform can switch VITE_SUPABASE_URL to a lovable.cloud proxy and a blocked host breaks login and all data.
+
+- Dashboard presentation is scoped under `.dashboard-page`; keep its styles isolated so visual updates do not change other screens or ride behavior.
