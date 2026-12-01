@@ -396,7 +396,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-32 md:pb-8 overflow-x-hidden">
+    <div className="min-h-screen bg-background profile-page pb-32 md:pb-8 overflow-x-hidden">
       <Navigation />
       <Dialog open={Boolean(notificationId)} onOpenChange={(open) => {
         if (!open) {
@@ -417,24 +417,28 @@ const Profile = () => {
         </DialogContent>
       </Dialog>
       
-      <div className="container mx-auto px-4 py-8">
+      <div className="profile-container mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-2xl mx-auto"
+          className="mx-auto"
         >
-          <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6">
+          <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4 -ml-3 text-muted-foreground">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Späť
           </Button>
 
-          <h1 className="font-display text-3xl font-bold mb-8">Môj profil</h1>
+          <div className="profile-title mb-8 pb-6 border-b border-border">
+            <h1 className="text-3xl sm:text-4xl font-bold">Môj profil</h1>
+          </div>
+
+          <div className="profile-layout">
 
           {/* Profile Header */}
-          <div className="p-6 rounded-2xl bg-card border border-border mb-6">
-            <div className="flex items-center gap-4">
-              <div className="relative group">
-                <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+          <section className="profile-identity min-w-0">
+            <div className="flex items-center gap-4 sm:gap-5">
+              <div className="relative group shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full ring-4 ring-primary/10 bg-primary/10 flex items-center justify-center overflow-hidden">
                   {profile.avatar_url ? (
                     <img
                       src={profile.avatar_url}
@@ -445,34 +449,35 @@ const Profile = () => {
                     <span className="text-3xl">{profile.full_name.charAt(0)}</span>
                   )}
                 </div>
-                <label className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                <label title="Zmeniť profilovú fotografiu" className="absolute -bottom-1 -right-1 w-8 h-8 flex items-center justify-center bg-primary text-primary-foreground border-2 border-background rounded-full cursor-pointer shadow-sm">
                   <input
                     type="file"
+                    aria-label="Zmeniť profilovú fotografiu"
                     accept="image/*"
                     className="hidden"
                     onChange={handleAvatarUpload}
                     disabled={avatarUploading}
                   />
                   {avatarUploading ? (
-                    <Loader2 className="w-6 h-6 text-white animate-spin" />
+                    <Loader2 className="w-4 h-4 text-primary-foreground animate-spin" />
                   ) : (
-                    <Camera className="w-6 h-6 text-white" />
+                    <Camera className="w-4 h-4 text-primary-foreground" />
                   )}
                 </label>
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="font-display text-xl font-semibold">{profile.full_name}</h2>
+                  <h2 className="text-xl sm:text-2xl font-semibold break-words">{profile.full_name}</h2>
                   <RideBadge totalRides={profile.total_rides} size="sm" showLabel />
                   {(profile as any).badge && (
-                    <Badge className="bg-gradient-to-r from-violet-500 to-purple-600 text-white border-0 text-xs">
+                    <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">
                       {(profile as any).badge}
                     </Badge>
                   )}
                 </div>
-                <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+                <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mt-2 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                    <Star className="w-4 h-4 text-warning fill-warning" />
                     {profile.rating?.toFixed(1) ?? 'N/A'}
                   </span>
                   <span>{profile.total_rides} jázd</span>
@@ -483,14 +488,14 @@ const Profile = () => {
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-7 pt-5 border-t border-border">
               <Label className="text-sm text-muted-foreground mb-2 block">Vyber svoju rolu</Label>
               <Select
                 value={profile.selected_role}
                 onValueChange={(value) => handleRoleChange(value as 'driver' | 'passenger')}
                 disabled={roleLoading}
               >
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full h-11">
                   <SelectValue placeholder="Vyber rolu" />
                 </SelectTrigger>
                 <SelectContent>
@@ -515,24 +520,24 @@ const Profile = () => {
               <Label className="text-sm text-muted-foreground mb-3 block">
                 🏆 Úspechy ({getEarnedBadges(profile.total_rides).length}/{BADGE_TIERS.length})
               </Label>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-1.5">
                 {BADGE_TIERS.map((tier) => {
                   const earned = (profile.total_rides ?? 0) >= tier.threshold;
                   return (
                     <div
                       key={tier.threshold}
                       title={`${tier.label} — ${tier.description}`}
-                      className={`relative flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all ${
+                      className={`relative flex flex-col items-center justify-center px-1 py-3 rounded-lg border text-center transition-all ${
                         earned
-                          ? `bg-gradient-to-br ${tier.gradient} border-transparent shadow-md`
+                          ? 'bg-primary/10 border-primary/20'
                           : 'bg-muted/40 border-border opacity-50 grayscale'
                       }`}
                     >
                       <span className="text-xl leading-none">{tier.emoji}</span>
-                      <span className={`text-[9px] font-semibold mt-1 leading-tight ${earned ? 'text-white' : 'text-muted-foreground'}`}>
+                      <span className={`text-[9px] font-semibold mt-1 leading-tight ${earned ? 'text-primary' : 'text-muted-foreground'}`}>
                         {tier.label}
                       </span>
-                      <span className={`text-[8px] tabular-nums ${earned ? 'text-white/80' : 'text-muted-foreground'}`}>
+                      <span className={`text-[8px] tabular-nums ${earned ? 'text-primary/80' : 'text-muted-foreground'}`}>
                         {tier.threshold}
                       </span>
                     </div>
@@ -558,11 +563,11 @@ const Profile = () => {
               <Button 
                 onClick={() => navigate('/chat')} 
                 variant="outline" 
-                className="w-full gap-2 group hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="w-full h-auto min-h-11 gap-2 group hover:bg-primary hover:text-primary-foreground transition-colors"
               >
                 <MessageCircle className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 Verejný chat
-                <span className="ml-auto text-xs text-muted-foreground group-hover:text-primary-foreground/70">
+                <span className="ml-auto text-[10px] text-muted-foreground group-hover:text-primary-foreground/70">
                   Chatuj s ostatnými
                 </span>
               </Button>
@@ -576,19 +581,22 @@ const Profile = () => {
                   navigate('/');
                 }} 
                 variant="outline" 
-                className="w-full gap-2 text-destructive border-destructive/30 hover:bg-destructive hover:text-destructive-foreground transition-all duration-300"
+                className="w-full h-11 gap-2 text-destructive border-destructive/30 hover:bg-destructive hover:text-destructive-foreground transition-all duration-300"
               >
                 <LogOut className="w-4 h-4" />
                 Odhlásiť sa
               </Button>
             </div>
-          </div>
+          </section>
 
+          <div className="profile-settings min-w-0">
           {/* Notifications */}
-          <div className="rounded-2xl bg-card border border-border mb-6 overflow-hidden">
-            <button
+          <div className="profile-notifications mb-8 overflow-hidden">
+            <Button
+              variant="ghost"
+              aria-expanded={notificationsOpen}
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              className="w-full p-4 flex items-center justify-between hover:bg-muted/50 transition-colors"
+              className="w-full h-auto min-h-14 px-4 py-4 flex items-center justify-between hover:bg-muted/50 transition-colors"
             >
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-primary" />
@@ -604,7 +612,7 @@ const Profile = () => {
               ) : (
                 <ChevronDown className="w-5 h-5 text-muted-foreground" />
               )}
-            </button>
+            </Button>
             
             {notificationsOpen && (
               <div className="px-4 pb-4 border-t border-border">
@@ -684,13 +692,13 @@ const Profile = () => {
           </div>
 
           {/* Personal Info */}
-          <div className="p-6 rounded-2xl bg-card border border-border mb-6">
-            <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
+          <div className="profile-section pb-8 mb-8 border-b border-border">
+            <h3 className="text-lg font-semibold mb-5 flex items-center gap-2">
               <User className="w-5 h-5 text-primary" />
               Osobné údaje
             </h3>
             
-            <div className="space-y-4">
+            <div className="profile-fields grid sm:grid-cols-2 gap-5">
               <div>
                 <Label>Celé meno</Label>
                 <div className="flex gap-2">
@@ -727,7 +735,7 @@ const Profile = () => {
                 </div>
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <Label>O mne</Label>
                 <Textarea
                   value={formData.bio}
@@ -742,7 +750,7 @@ const Profile = () => {
                 )}
               </div>
 
-              <SpokenLanguagesField profileId={profile?.id} />
+              <div className="sm:col-span-2"><SpokenLanguagesField profileId={profile?.id} /></div>
             </div>
           </div>
 
@@ -755,7 +763,7 @@ const Profile = () => {
           <Button
             variant="hero"
             size="lg"
-            className="w-full"
+            className="w-full sm:w-auto min-w-48 h-12"
             onClick={handleSave}
             disabled={loading}
           >
@@ -764,8 +772,8 @@ const Profile = () => {
           </Button>
 
           {/* Support */}
-          <div className="p-6 rounded-2xl bg-card border border-border mt-6">
-            <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
+          <div className="profile-section py-8 border-b border-border">
+            <h3 className="text-lg font-semibold mb-5 flex items-center gap-2">
               <MessageCircle className="w-5 h-5 text-primary" />
               Podpora
             </h3>
@@ -776,7 +784,7 @@ const Profile = () => {
               href="https://wa.me/421948884480"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors font-medium"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-success text-success-foreground hover:bg-success/90 transition-colors font-medium"
             >
               <MessageCircle className="w-5 h-5" />
               Napísať na WhatsApp
@@ -793,28 +801,28 @@ const Profile = () => {
           {/* AI Assistant */}
           <Link
             to="/ai-assistant"
-            className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-primary/10 border border-primary/30 mt-6 hover:border-primary/60 transition-colors"
+            className="profile-shortcut flex items-center justify-between gap-3 py-5 border-b border-border hover:text-primary transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <div className="font-semibold">AI asistent</div>
                 <div className="text-xs text-muted-foreground">Opýtaj sa čokoľvek o TakeMe</div>
               </div>
             </div>
-            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90" />
+            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90 shrink-0" />
           </Link>
 
 
           {/* Tutorial Link */}
           <Link
             to="/tutorial"
-            className="flex items-center justify-between p-4 rounded-2xl bg-card border border-border mt-6 hover:border-primary/40 transition-colors"
+            className="profile-shortcut flex items-center justify-between gap-3 py-5 border-b border-border hover:text-primary transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 shrink-0 flex items-center justify-center">
                 <FileText className="w-5 h-5 text-primary" />
               </div>
               <div>
@@ -822,7 +830,7 @@ const Profile = () => {
                 <div className="text-xs text-muted-foreground">Kroky pre vodiča aj pasažiera so snímkami</div>
               </div>
             </div>
-            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90" />
+            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90 shrink-0" />
           </Link>
 
           <DriverVerificationCard />
@@ -830,10 +838,10 @@ const Profile = () => {
           {/* Firemné jazdy */}
           <Link
             to="/firma"
-            className="flex items-center justify-between p-4 rounded-2xl bg-card border border-border mt-4 hover:border-primary/40 transition-colors"
+            className="profile-shortcut flex items-center justify-between gap-3 py-5 border-b border-border hover:text-primary transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 shrink-0 flex items-center justify-center">
                 <FileText className="w-5 h-5 text-primary" />
               </div>
               <div>
@@ -841,13 +849,13 @@ const Profile = () => {
                 <div className="text-xs text-muted-foreground">Jazdy hradené zamestnávateľom a HR portál</div>
               </div>
             </div>
-            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90" />
+            <ChevronUp className="w-5 h-5 text-muted-foreground rotate-90 shrink-0" />
           </Link>
 
 
           {/* Legal Links */}
-          <div className="p-6 rounded-2xl bg-card border border-border mt-6">
-            <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
+          <div className="profile-section py-8 border-b border-border">
+            <h3 className="text-lg font-semibold mb-5 flex items-center gap-2">
               <Shield className="w-5 h-5 text-primary" />
               Právne informácie
             </h3>
@@ -887,8 +895,8 @@ const Profile = () => {
           <FeedbackCard />
 
           {/* Danger Zone */}
-          <div className="p-6 rounded-2xl bg-destructive/5 border border-destructive/20 mt-6">
-            <h3 className="font-display font-semibold mb-4 flex items-center gap-2 text-destructive">
+          <div className="profile-danger py-8 mt-6 border-t border-destructive/20">
+            <h3 className="text-lg font-semibold mb-5 flex items-center gap-2 text-destructive">
               <Trash2 className="w-5 h-5" />
               Nebezpečná zóna
             </h3>
@@ -920,6 +928,8 @@ const Profile = () => {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
+          </div>
+          </div>
           </div>
         </motion.div>
       </div>

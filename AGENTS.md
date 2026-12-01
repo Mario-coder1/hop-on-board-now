@@ -20,3 +20,5 @@
 - Whole-ride arrival uses the existing confirmed manual end handler only; never attach completion writes to GPS or location subscriptions, because city geocoding may point to a centre the driver does not visit.- CSP connect-src in index.html and public/_headers must allow the backend host (*.supabase.co and *.lovable.cloud, https and wss); the platform can switch VITE_SUPABASE_URL to a lovable.cloud proxy and a blocked host breaks login and all data.
 
 - Dashboard presentation is scoped under `.dashboard-page`; keep its styles isolated so visual updates do not change other screens or ride behavior.
+
+- Profile layout styles stay under `.profile-page`; preserve existing account, notification, vehicle and verification handlers while changing presentation.

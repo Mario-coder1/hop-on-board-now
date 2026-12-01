@@ -1,3 +1,6 @@
+# Moderný profil
+- [x] Zmodernizovaný iba vzhľad profilu: rozloženie, fotografia, odznaky, údaje a odkazy. Prihlásený profil overený na mobile, tablete a počítači aj v tmavej téme bez pretečenia; upozornenia sa rozbalia/zavrú, ponuka rolí a formulár fungujú, návod sa otvorí, dialóg mazania bezpečne zrušený. Tri testy odkazov prešli, zostavenie bez chýb; účet, fotografia ani uložené nastavenia neboli menené.
+
 # Modernejšie hlavné obrazovky
 - [x] Zmenený iba vzhľad vodiča a cestujúceho; prihlásené obrazovky overené na telefóne, tablete a počítači bez pretečenia, mapy aj reálne jazdy sa načítajú. Otvorenie existujúceho detailu a formulára novej jazdy funguje, tmavé zobrazenie overené, 15 regresných testov prešlo; rezervácie, platby ani zdieľanie GPS neboli vykonané.
 
