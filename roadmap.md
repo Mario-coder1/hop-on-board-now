@@ -1,4 +1,6 @@
 # Otvorenie hromadného upozornenia
+# Modernejší návod
+- [x] Návod má interaktívne kroky pre obe roly, zväčšenie obrázkov appky, aktuálne vysvetlenie platieb, otázky a PDF odkazy. Prihlásené prepínanie krokov, obe roly, zväčšenie a mobil bez pretečenia overené; 15 regresných testov prešlo, zostavenie bez chýb.
 # Viac rezervácií
 - [x] Zlepšiť Ako to funguje: jasný nástup/výstup, schválenie, PIN a samostatné platby; doplniť odkazy na hľadanie.
 - [x] Pridať overené reálne trasy pre neprihlásených a aktuálne jazdy pre prihlásených. Overený prechod na skutočný detail, mobil bez pretečenia, 15 testov prešlo; rezervácia ani platba neboli vykonané.

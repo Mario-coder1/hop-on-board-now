@@ -4,6 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The guide uses a quiet surface so the actual app screenshots stay legible. */
+.min-h-screen.tutorial-page {
+  background-image: none !important;
+}
+
 /* TakeMe — Modern Blue Design System
  * Vibrant electric blue, soft gradients, glass surfaces, layered depth.
  * Inspired by Revolut / Linear / Stripe — premium, friendly, modern.
