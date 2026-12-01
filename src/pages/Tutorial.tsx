@@ -20,18 +20,20 @@ import {
   Star,
   Wallet,
   Send,
+  ArrowRight,
+  Gift,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import SEO from '@/components/SEO';
 import Navigation from '@/components/Navigation';
-import p1Home from '@/assets/tutorial-passenger/p1-home.jpeg.asset.json';
+import RealRideExamples from '@/components/RealRideExamples';
+import TakeMeSocialLinks from '@/components/TakeMeSocialLinks';
 import p2Search from '@/assets/tutorial-passenger/p2-search.jpeg.asset.json';
 import p3Alert from '@/assets/tutorial-passenger/p3-alert.jpeg.asset.json';
 import p4Checkout from '@/assets/tutorial-passenger/p4-checkout.jpeg.asset.json';
 import p5Tracking from '@/assets/tutorial-passenger/p5-tracking.jpeg.asset.json';
-import d1Role from '@/assets/tutorial-driver/d1-role.jpeg.asset.json';
 import d2Nav from '@/assets/tutorial-driver/d2-nav.jpeg.asset.json';
 import d3Type from '@/assets/tutorial-driver/d3-type.jpeg.asset.json';
 import d4Rides from '@/assets/tutorial-driver/d4-rides.jpeg.asset.json';
@@ -336,10 +338,10 @@ interface Step {
 const driverSteps: Step[] = [
   {
     title: 'Prepni sa do role Vodič',
-    description: 'V hornej lište appky vidíš prepínač Vodič / Cestujúci. Klikni na „Vodič" — rozhranie sa okamžite prispôsobí tvorbe a správe jázd.',
+    description: 'Otvor Profil a v rozbaľovacom výbere roly vyber „Vodič“. Potom môžeš vytvárať jazdy a prijímať žiadosti cestujúcich.',
     icon: UserCog,
     tag: 'Prepínač rolí',
-    visual: { kind: 'image', src: d1Role.url, alt: 'Horná lišta s prepínačom Vodič / Cestujúci' },
+    visual: { kind: 'role-switch' },
   },
   {
     title: 'Vytvor novú jazdu',
@@ -374,10 +376,10 @@ const driverSteps: Step[] = [
 const passengerSteps: Step[] = [
   {
     title: 'Vyber si rolu Pasažier',
-    description: 'V hornej lište prepni na „Cestujúci". Domovská obrazovka ťa privíta a rovno ti ponúkne vyhľadávanie odkiaľ a kam.',
+    description: 'Prihlás sa a v Profile vyber rolu Pasažier. Potom vyhľadaj trasu odkiaľ a kam chceš cestovať.',
     icon: Users,
     tag: 'Profil',
-    visual: { kind: 'image', src: p1Home.url, alt: 'Domovská obrazovka pasažiera s prepínačom rolí' },
+    visual: { kind: 'profile-passenger' },
   },
   {
     title: 'Vyhľadaj jazdu',
@@ -395,14 +397,14 @@ const passengerSteps: Step[] = [
   },
   {
     title: 'Pošli žiadosť',
-    description: 'Uvidíš prehľadný rozpis ceny vodiča. Rezervácia prebehne priamo v aplikácii — vodičovi zaplatíš dohodnutú sumu pri nástupe alebo podľa vašej dohody.',
+    description: 'Otvor detail jazdy, vyber presné miesto nástupu aj výstupu a počet miest. Pred odoslaním uvidíš cenu svojho úseku a samostatný poplatok TakeMe. Prvá rezervácia je bez poplatku; cestovné vodičovi platíš v hotovosti. Žiadosť musí vodič schváliť.',
     icon: CreditCard,
     tag: 'Rezervácia',
     visual: { kind: 'image', src: p4Checkout.url, alt: 'Rozpis ceny a tlačidlo Rezervovať' },
   },
   {
     title: 'Sleduj vodiča naživo',
-    description: 'Po schválení vidíš vodičovu polohu, ETA aj rýchlosť v reálnom čase. Pri nastúpení mu ukážeš svoj PIN alebo QR kód a jazda sa automaticky spustí.',
+    description: 'Po schválení žiadosti dostaneš upozornenie. Počas zdieľania polohy sleduješ vodiča na mape. PIN alebo QR kód mu ukáž až pri skutočnom nastúpení — potvrdzuje, že si v aute.',
     icon: NavIcon,
     tag: 'Počas jazdy',
     visual: { kind: 'image', src: p5Tracking.url, alt: 'Sledovanie jazdy s PIN kódom pre vodiča' },
@@ -495,8 +497,9 @@ const Tutorial = () => {
   return (
     <>
       <SEO
-        title="Tutoriál — Ako používať TakeMe | Vodič a Pasažier"
-        description="Profesionálny návod krok za krokom. Vodič aj pasažier — všetko, čo potrebuješ vedieť o TakeMe."
+        title="Ako funguje TakeMe — rezervácia spolujazdy krok za krokom"
+        description="Nájdi spolujazdu, vyber nástup a výstup a pošli vodičovi žiadosť. Prvá rezervácia bez poplatku TakeMe; cestovné platíš vodičovi v hotovosti."
+        path="/tutorial"
       />
       <div
         className="min-h-screen bg-gradient-to-b from-background via-background to-muted/20"
@@ -507,11 +510,11 @@ const Tutorial = () => {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
           <Link
-            to="/profile"
+            to="/search"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 sm:mb-6 transition-colors min-h-11 py-2 -my-2"
-            aria-label="Späť na profil"
+            aria-label="Prejsť na jazdy"
           >
-            <ArrowLeft className="w-4 h-4" /> Späť na profil
+            <ArrowLeft className="w-4 h-4" /> Prejsť na jazdy
           </Link>
 
           <motion.header
@@ -524,11 +527,19 @@ const Tutorial = () => {
               Kompletný sprievodca
             </Badge>
             <h1 className="font-display text-[28px] leading-[1.05] sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 tracking-tight">
-              Ako používať <span className="gradient-text">TakeMe</span>
+              Ako funguje <span className="gradient-text">TakeMe</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-2xl leading-relaxed">
-              Reálne snímky priamo z aplikácie — pre vodiča aj pasažiera.
+              Vyber si jazdu, pošli žiadosť a po schválení vodičom cestuj spolu.
             </p>
+            <div className="mt-5 flex flex-col sm:flex-row gap-3">
+              <Button asChild size="lg"><Link to="/search"><Search className="mr-2 h-4 w-4" /> Nájsť jazdu</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/auth?next=%2Fhladam-odvoz">Nenašiel som odvoz <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            </div>
+            <div className="mt-6 border-l-4 border-primary pl-4">
+              <h2 className="font-bold flex items-center gap-2"><Gift className="h-5 w-5 text-primary" /> Prvá rezervácia bez poplatku</h2>
+              <p className="mt-2 text-sm text-muted-foreground max-w-2xl">Cestovné nie je zadarmo — platíš ho vodičovi v hotovosti. Pri ďalších rezerváciách je poplatok TakeMe 15 % z ceny tvojho úseku, najmenej 1 €. Presný rozpis uvidíš pred potvrdením.</p>
+            </div>
           </motion.header>
 
           <div
@@ -552,6 +563,11 @@ const Tutorial = () => {
               <StepCard key={`${tab}-${i}`} step={s} index={i} total={steps.length} />
             ))}
           </div>
+
+          <div className="mt-10">
+            <RealRideExamples />
+          </div>
+          <TakeMeSocialLinks />
 
           <div className="mt-8 sm:mt-12 p-5 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-primary/10 via-card to-card border border-border">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">

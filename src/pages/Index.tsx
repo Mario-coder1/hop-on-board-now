@@ -25,6 +25,8 @@ import InstallBanner from "@/components/InstallBanner";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SEO from "@/components/SEO";
 import PhoneDemoMockup from "@/components/PhoneDemoMockup";
+import RealRideExamples from "@/components/RealRideExamples";
+import TakeMeSocialLinks from "@/components/TakeMeSocialLinks";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
@@ -230,6 +232,7 @@ const Index = () => {
       </section>
 
       <main className="container mx-auto px-4 sm:px-6 pb-20 sm:pb-24 max-w-3xl">
+        <RealRideExamples />
         {/* How it works */}
         <motion.section
           initial="hidden"
@@ -273,6 +276,11 @@ const Index = () => {
                 </span>
               </motion.div>
             ))}
+          </div>
+          <div className="mt-5 text-center">
+            <Button variant="outline" onClick={() => navigate('/tutorial')}>
+              Ako rezervovať krok za krokom <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
           </div>
         </motion.section>
 
@@ -432,6 +440,7 @@ const Index = () => {
           </div>
         </motion.section>
       </main>
+      <TakeMeSocialLinks />
     </div>
   );
 };

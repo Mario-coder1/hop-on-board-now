@@ -1,4 +1,10 @@
 # Otvorenie hromadného upozornenia
+# Viac rezervácií
+- [x] Zlepšiť Ako to funguje: jasný nástup/výstup, schválenie, PIN a samostatné platby; doplniť odkazy na hľadanie.
+- [x] Pridať overené reálne trasy pre neprihlásených a aktuálne jazdy pre prihlásených. Overený prechod na skutočný detail, mobil bez pretečenia, 15 testov prešlo; rezervácia ani platba neboli vykonané.
+- [x] Pridať potvrdený Facebook na úvodnú stránku aj Ako to funguje.
+- [ ] Pridať Instagram — čaká na oficiálnu adresu od používateľa.
+
 - [x] GPS ukončenie odstránené, celú jazdu ukončuje „Som v cieli“ s potvrdením; dva testy overujú polohu v Banskej Bystrici bez automatického dokončenia a manuálne potvrdenie bez GPS. Zostavenie bez chýb. Prihlásený účet nemá jazdu, preto nebolo vykonané ukončenie skutočnej jazdy.
 - [x] Obsadenie sedadiel po úsekoch: serverová kapacita, jednotné rezervácie, automatické počty a označenie čiastočných miest. Osem matematických kontrol a 15 regresných testov prešlo; databázová skúška prijala nadväzujúce úseky, odmietla prekrývanie a opakované vystúpenie nezvýšilo kapacitu. Zostavenie bez chýb; dočasná jazda odstránená.
 - [x] Prihlásený cestujúci rezervoval Nitra – Košice; vodič prijal žiadosť a po skúšobnom nastavení nástupu potvrdil vystúpenie cez obrazovku, kapacita sa vrátila presne na 1. Hľadanie aj cestujúci zobrazili voľný Bratislava – Nitra a skryli obsadenú celú trasu; stránky miest a dvojíc trás používajú úsekovú dostupnosť. Overené telefón/počítač v oboch témach, 19 regresných testov a sedem kapacitných kontrol prešlo. Nová platba kartou a reálna jazda neboli vykonané; skúšobné údaje odstránené.
