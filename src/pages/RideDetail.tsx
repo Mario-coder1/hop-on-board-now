@@ -473,7 +473,8 @@ const RideDetail = () => {
       await sendPushNotification(
         ride.driver_id,
         '❌ Zrušená rezervácia',
-        `${passengerName} zrušil rezerváciu. Dôvod: ${reason}`
+        `${passengerName} zrušil rezerváciu. Dôvod: ${reason}`,
+        { type: 'booking_cancelled', reason }
       );
     } catch (err) {
       console.error('push error', err);

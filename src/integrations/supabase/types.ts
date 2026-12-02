@@ -22,6 +22,7 @@ export type Database = {
           id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked_user_id: string
           blocker_id: string
@@ -77,6 +78,7 @@ export type Database = {
           referral_rewarded_at: string | null
           referred_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           free_credits?: number
@@ -144,6 +146,7 @@ export type Database = {
           updated_at: string
           workdays_only: boolean
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           address?: string | null
@@ -191,6 +194,7 @@ export type Database = {
           role: string
           work_email: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           company_id: string
@@ -241,6 +245,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           profile_id: string
@@ -292,6 +297,7 @@ export type Database = {
           status: string
           work_email: string
         }
+        ComputedFields: never
         Insert: {
           booking_fee?: number
           cash_to_driver?: number
@@ -373,6 +379,7 @@ export type Database = {
           ride_id: string | null
           speed: number | null
         }
+        ComputedFields: never
         Insert: {
           heading?: number | null
           id?: string
@@ -403,6 +410,7 @@ export type Database = {
           updated_at: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           profile_id: string
           session_id?: string | null
@@ -442,6 +450,7 @@ export type Database = {
           profile_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -485,6 +494,7 @@ export type Database = {
           logo_url: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           address: string
@@ -516,6 +526,7 @@ export type Database = {
           profile_id: string
           read_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           notification_id: string
@@ -562,6 +573,7 @@ export type Database = {
           profile_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -607,6 +619,7 @@ export type Database = {
           session_id: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -634,6 +647,7 @@ export type Database = {
           views: number
           visitors: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           path: string
@@ -667,6 +681,7 @@ export type Database = {
           stripe_event_id: string | null
           stripe_session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -719,6 +734,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -756,6 +772,7 @@ export type Database = {
           updated_by: string | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
@@ -820,6 +837,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           badge?: string | null
@@ -890,6 +908,7 @@ export type Database = {
           message: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -931,6 +950,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -976,6 +996,7 @@ export type Database = {
           rating: number
           ride_request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1043,6 +1064,7 @@ export type Database = {
           ride_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1108,6 +1130,7 @@ export type Database = {
           profile_id: string
           ride_id: string
         }
+        ComputedFields: never
         Insert: {
           departure_time: string
           notification_id: string
@@ -1160,6 +1183,7 @@ export type Database = {
           stopped_at: string
           stopped_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gas_station_id: string
@@ -1220,6 +1244,7 @@ export type Database = {
           pickup_lat: number
           pickup_lng: number
           pin_code: string | null
+          pin_failed_attempts: number
           pin_used: boolean
           pin_verified_at: string | null
           price_per_seat_snapshot: number | null
@@ -1233,6 +1258,7 @@ export type Database = {
           stripe_session_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number | null
           cancellation_reason?: string | null
@@ -1259,6 +1285,7 @@ export type Database = {
           pickup_lat: number
           pickup_lng: number
           pin_code?: string | null
+          pin_failed_attempts?: number
           pin_used?: boolean
           pin_verified_at?: string | null
           price_per_seat_snapshot?: number | null
@@ -1298,6 +1325,7 @@ export type Database = {
           pickup_lat?: number
           pickup_lng?: number
           pin_code?: string | null
+          pin_failed_attempts?: number
           pin_used?: boolean
           pin_verified_at?: string | null
           price_per_seat_snapshot?: number | null
@@ -1350,6 +1378,7 @@ export type Database = {
           session_id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1376,6 +1405,7 @@ export type Database = {
           ride_id: string
           stop_order: number
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -1430,6 +1460,7 @@ export type Database = {
           updated_at: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           ac_allowed?: boolean | null
           active?: boolean
@@ -1494,6 +1525,7 @@ export type Database = {
           seats: number
           travel_date: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1575,6 +1607,7 @@ export type Database = {
           university_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ac_allowed?: boolean | null
           available_seats?: number
@@ -1713,6 +1746,7 @@ export type Database = {
           passenger_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1747,6 +1781,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
@@ -1782,6 +1817,7 @@ export type Database = {
           type: string
           wallet_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1832,6 +1868,7 @@ export type Database = {
           name: string
           short_name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city?: string | null
@@ -1870,6 +1907,7 @@ export type Database = {
           profile_id: string
           university_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -1910,6 +1948,7 @@ export type Database = {
           verified_at: string
           verified_email: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           profile_id: string
@@ -1944,6 +1983,7 @@ export type Database = {
           speed: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           heading?: number | null
           id?: string
@@ -1986,6 +2026,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2012,6 +2053,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           car_color?: string | null
           car_model: string
@@ -2045,6 +2087,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -2096,6 +2139,7 @@ export type Database = {
           total_rides: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           badge?: string | null
@@ -2130,17 +2174,20 @@ export type Database = {
       }
     }
     Functions: {
-      activate_cold_start: { Args: never; Returns: Json }
+      activate_cold_start: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_user_activity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           last_sign_in_at: string
           user_id: string
         }[]
       }
-      admin_list_companies: { Args: never; Returns: Json }
-      admin_payment_event_stats: { Args: never; Returns: Json }
+      admin_list_companies: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_payment_event_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_search_overview: { Args: { p_days?: number }; Returns: Json }
       admin_security_events: {
         Args: { _limit?: number }
@@ -2175,12 +2222,15 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_visitor_stats: { Args: never; Returns: Json }
+      admin_visitor_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       answer_ride_still_going: {
         Args: { _going: boolean; _ride_id: string }
         Returns: undefined
       }
-      ask_rides_still_going: { Args: never; Returns: number }
+      ask_rides_still_going: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       book_company_ride: {
         Args: {
           _dropoff_address: string
@@ -2217,14 +2267,17 @@ export type Database = {
         Returns: Json
       }
       claim_referral: { Args: { _code: string }; Returns: Json }
-      cleanup_old_location_history: { Args: never; Returns: undefined }
-      cold_start_status: { Args: never; Returns: Json }
+      cleanup_old_location_history: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cold_start_status: { Args: Record<PropertyKey, never>; Returns: Json }
       company_distance_km: {
         Args: { a_lat: number; a_lng: number; b_lat: number; b_lng: number }
         Returns: number
       }
-      company_portal_state: { Args: never; Returns: Json }
-      current_profile_id: { Args: never; Returns: string }
+      company_portal_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
       filter_joinable_rides: { Args: { _ids: string[] }; Returns: string[] }
       get_driver_profile_stats: { Args: { _driver_id: string }; Returns: Json }
       get_driver_reviews: {
@@ -2237,9 +2290,12 @@ export type Database = {
           rating: number
         }[]
       }
-      get_internal_push_secret: { Args: never; Returns: string }
+      get_internal_push_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_public_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           rating: number
           rides: number
@@ -2295,7 +2351,10 @@ export type Database = {
         Args: { _company_id: string }
         Returns: undefined
       }
-      link_my_company_memberships: { Args: never; Returns: number }
+      link_my_company_memberships: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       log_security_event: {
         Args: {
           _detail?: string
@@ -2306,8 +2365,8 @@ export type Database = {
         }
         Returns: undefined
       }
-      my_booking_credits: { Args: never; Returns: Json }
-      my_company_benefit: { Args: never; Returns: Json }
+      my_booking_credits: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_company_benefit: { Args: Record<PropertyKey, never>; Returns: Json }
       offer_ride_for_wish: {
         Args: { _ride_id: string; _wish_id: string }
         Returns: undefined
@@ -2382,7 +2441,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      send_ride_departure_reminders: { Args: never; Returns: number }
+      send_ride_departure_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       send_ride_request_email_via_edge: {
         Args: { _request_id: string }
         Returns: undefined

@@ -117,11 +117,29 @@ serve(async (req) => {
     let { title, body, data } = raw;
 
     if (!isServerCall) {
-      // User-initiated pushes: plain text only, bounded length, same-origin links only.
+      // User-initiated pushes: only fixed, server-built templates (admins may send custom text).
       const clean = (v: unknown, max: number) =>
         typeof v === 'string' ? v.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/https?:\/\/\S+/gi, '').trim().slice(0, max) : '';
-      title = clean(title, 80);
-      body = clean(body, 300);
+      const userClient2 = createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: authHeader } } });
+      const { data: { user: caller } } = await userClient2.auth.getUser();
+      const { data: isAdmin } = await supabase.rpc('has_role', { _user_id: caller!.id, _role: 'admin' });
+      const type = data && typeof data.type === 'string' ? data.type : '';
+      const reason = clean(data?.reason, 150);
+      if (isAdmin) {
+        title = clean(title, 80);
+        body = clean(body, 300);
+      } else if (type === 'booking_cancelled') {
+        const { data: cp } = await supabase.from('profiles').select('full_name').eq('user_id', caller!.id).single();
+        const name = clean(cp?.full_name, 60) || 'Pasažier';
+        title = '❌ Zrušená rezervácia';
+        body = `${name} zrušil rezerváciu.${reason ? ` Dôvod: ${reason}` : ''}`;
+      } else if (type === 'ride_cancelled') {
+        title = '❌ Jazda zrušená';
+        body = `Vodič zrušil jazdu.${reason ? ` Dôvod: ${reason}` : ''}`;
+      } else {
+        return new Response(JSON.stringify({ error: 'Unsupported notification type' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
       const url = data && typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//') ? data.url : undefined;
       const safeData: Record<string, unknown> = {};
       if (url) safeData.url = url;

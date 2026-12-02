@@ -186,7 +186,8 @@ const TrackRide: React.FC = () => {
       await sendPushNotification(
         rideRequest.ride.driver_id,
         '❌ Zrušená rezervácia',
-        `${profile.full_name || 'Pasažier'} zrušil rezerváciu. Dôvod: ${reason}`
+        `${profile.full_name || 'Pasažier'} zrušil rezerváciu. Dôvod: ${reason}`,
+        { type: 'booking_cancelled', reason }
       );
     } catch (e) {
       console.error('push error', e);

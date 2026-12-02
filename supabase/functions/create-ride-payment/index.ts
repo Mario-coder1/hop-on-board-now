@@ -188,6 +188,9 @@ Deno.serve(async (req) => {
       });
     }
 
+    const ALLOWED_ORIGINS = ['https://takeme.sk', 'https://www.takeme.sk', 'https://hop-on-board-now.lovable.app'];
+    const isAllowedReturn = (u: unknown) => { try { const x = new URL(String(u)); return ALLOWED_ORIGINS.includes(x.origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(x.origin) || /^https:\/\/[a-z0-9-]+\.lovableproject\.com$/.test(x.origin) || x.origin === 'http://localhost:8080'; } catch { return false; } };
+    const safeReturnUrl = isAllowedReturn(return_url) ? String(return_url) : `https://www.takeme.sk/ride/${ride_id}?checkout=success&session_id={CHECKOUT_SESSION_ID}`;
     const stripe = createStripeClient(env);
     const session = await stripe.checkout.sessions.create({
       line_items: [{
@@ -203,7 +206,7 @@ Deno.serve(async (req) => {
       }],
       mode: "payment",
       ui_mode: "embedded_page",
-      return_url,
+      return_url: safeReturnUrl,
       customer_email: userData.user.email,
       payment_intent_data: {
         // Blokácia na karte (strhne sa až po nástupe). Blokácia platí ~7 dní,

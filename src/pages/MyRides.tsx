@@ -155,7 +155,8 @@ const MyRides = () => {
         await sendPushNotification(
           req.passenger_id,
           '❌ Jazda zrušená',
-          `Jazda ${cancellingRide.origin_address} → ${cancellingRide.destination_address} bola zrušená. Dôvod: ${reason}`
+          `Jazda ${cancellingRide.origin_address} → ${cancellingRide.destination_address} bola zrušená. Dôvod: ${reason}`,
+          { type: 'ride_cancelled', reason }
         );
       } catch (err) {
         console.error('Error notifying passenger:', err);

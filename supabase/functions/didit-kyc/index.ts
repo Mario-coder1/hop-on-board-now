@@ -28,7 +28,8 @@ Deno.serve(async (req) => {
     if (action !== 'start' && action !== 'check') return json({ error: 'invalid_action' }, 400)
 
     if (action === 'start') {
-      const origin = typeof body.return_url === 'string' && /^https?:\/\//.test(body.return_url) ? body.return_url : undefined
+      const okReturn = (u: unknown) => { try { const x = new URL(String(u)); return ['https://takeme.sk','https://www.takeme.sk','http://localhost:8080'].includes(x.origin) || /^https:\/\/[a-z0-9-]+\.(lovable\.app|lovableproject\.com)$/.test(x.origin) } catch { return false } }
+      const origin = okReturn(body.return_url) ? String(body.return_url) : 'https://www.takeme.sk/profile'
       const r = await fetch(`${DIDIT}/session/`, {
         method: 'POST',
         headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },

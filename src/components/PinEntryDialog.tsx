@@ -52,7 +52,7 @@ export const PinEntryDialog = ({ open, onOpenChange, requestId, passengerName, o
       onVerified();
     } else {
       const msg =
-        result?.error === 'invalid_pin' ? 'Nesprávny PIN kód.' :
+        result?.error === 'invalid_pin' ? 'Nesprávny PIN kód.' : result?.error === 'locked' ? 'Príliš veľa pokusov. PIN je zablokovaný.' :
         result?.error === 'already_used' ? 'Tento PIN bol už použitý.' :
         result?.error === 'forbidden' ? 'Nemáte oprávnenie.' :
         'PIN sa nepodarilo overiť.';

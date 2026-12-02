@@ -29,7 +29,9 @@ Deno.serve(async (req) => {
 
     const form = await req.formData();
     const file = form.get("file");
-    const now = (form.get("now") as string) || new Date().toISOString();
+    const rawNow = form.get("now");
+    const parsedNow = typeof rawNow === "string" && /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})?$/.test(rawNow) ? new Date(rawNow) : null;
+    const now = (parsedNow && !isNaN(parsedNow.getTime()) ? parsedNow : new Date()).toISOString();
     if (!(file instanceof File)) {
       return new Response(JSON.stringify({ error: "Missing file" }), {
         status: 400,
