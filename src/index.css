@@ -671,3 +671,17 @@
     padding-right: 2rem;
   }
 }
+
+/* Modern outlined surfaces on main dashboards */
+.dashboard-page .dashboard-search,
+.dashboard-page .dashboard-ride-card,
+.dashboard-page .dashboard-map,
+.dashboard-page .dashboard-tracking {
+  border: 1.5px solid hsl(var(--primary) / 0.18);
+  outline: 4px solid hsl(var(--primary) / 0.04);
+  outline-offset: 0;
+}
+.dashboard-page .dashboard-ride-card:hover {
+  border-color: hsl(var(--primary) / 0.55);
+  outline-color: hsl(var(--primary) / 0.10);
+}
