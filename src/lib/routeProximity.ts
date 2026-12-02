@@ -86,12 +86,16 @@ export const isPointNearRoute = (
   route: LngLat[] | null,
   fallbackOrigin: LngLat | null,
   fallbackDestination: LngLat | null,
-  maxDistanceM: number
+  maxDistanceM: number,
+  allowWhenRouteMissing = false
 ): boolean => {
   if (route && route.length > 1) {
     return distanceToPolylineM(point, route) <= maxDistanceM;
   }
-  // No polyline → check against straight line origin→destination
+  // A straight origin→destination line is not the driver's road route. Booking
+  // must not reject a city on the real road merely because route geometry is absent.
+  if (allowWhenRouteMissing) return true;
+  // Discovery may still use the straight-line approximation for nearby searches.
   if (fallbackOrigin && fallbackDestination) {
     return distanceToPolylineM(point, [fallbackOrigin, fallbackDestination]) <= maxDistanceM;
   }

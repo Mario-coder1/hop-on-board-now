@@ -1,3 +1,6 @@
+# Pripojenie v meste na ceste vodiča
+- [x] Všeobecne: mesto priamo na uloženej trase je dostupné a chýbajúca cestovná trasa nezamietne nástup/vystúpenie podľa priamky; uložená trasa má naďalej kontrolu max. obchádzky. Na reálnej jazde Lachen → Prašice je Bratislava bez chyby „mimo trasy“ a rezervácia je povolená; nič sa neodoslalo. Štyri kontroly geometrie a 12 regresných testov prešlo.
+
 # Moderný profil
 - [x] Zmodernizovaný iba vzhľad profilu: rozloženie, fotografia, odznaky, údaje a odkazy. Prihlásený profil overený na mobile, tablete a počítači aj v tmavej téme bez pretečenia; upozornenia sa rozbalia/zavrú, ponuka rolí a formulár fungujú, návod sa otvorí, dialóg mazania bezpečne zrušený. Tri testy odkazov prešli, zostavenie bez chýb; účet, fotografia ani uložené nastavenia neboli menené.
 

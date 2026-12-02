@@ -259,10 +259,10 @@ const RideDetail = () => {
     const dest: LngLat = [Number(ride.destination_lng), Number(ride.destination_lat)];
     const pickupOk = !pickup.lat
       ? true
-      : isPointNearRoute([pickup.lng, pickup.lat], route, origin, dest, thresholdM);
+      : isPointNearRoute([pickup.lng, pickup.lat], route, origin, dest, thresholdM, true);
     const dropoffOk = !dropoff.lat
       ? true
-      : isPointNearRoute([dropoff.lng, dropoff.lat], route, origin, dest, thresholdM);
+      : isPointNearRoute([dropoff.lng, dropoff.lat], route, origin, dest, thresholdM, true);
     return { pickupOk, dropoffOk, thresholdKm: detourKm };
   }, [ride, pickup, dropoff]);
 
