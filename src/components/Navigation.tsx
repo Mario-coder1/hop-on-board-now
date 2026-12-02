@@ -94,7 +94,7 @@ const Navigation: React.FC = () => {
             </Link>
 
             {/* Desktop nav — pill segmented */}
-            <div className="hidden md:flex items-center gap-0.5 bg-muted/70 backdrop-blur rounded-full p-1 border border-border/60">
+            <div className="hidden md:flex items-center gap-1 bg-background/80 backdrop-blur-xl rounded-full p-1 border border-border/70 shadow-sm">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.path;
                 const tourKey =
@@ -107,10 +107,10 @@ const Navigation: React.FC = () => {
                 return (
                   <Link key={item.path} to={item.path} data-tour={tourKey}>
                     <div
-                      className={`flex items-center gap-1.5 px-3.5 h-8 rounded-full text-xs font-medium transition-all ${
+                      className={`flex items-center gap-1.5 px-4 h-9 rounded-full text-[13px] font-semibold transition-all ${
                         isActive
                           ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
-                          : 'text-muted-foreground hover:text-foreground'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
                       }`}
                     >
                       <item.icon className="w-3.5 h-3.5" />
@@ -122,10 +122,10 @@ const Navigation: React.FC = () => {
               {isAdmin && (
                 <Link to="/admin">
                   <div
-                    className={`flex items-center gap-1.5 px-3.5 h-8 rounded-full text-xs font-medium transition-all ${
+                    className={`flex items-center gap-1.5 px-4 h-9 rounded-full text-[13px] font-semibold transition-all ${
                       location.pathname === '/admin'
                         ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
-                        : 'text-muted-foreground hover:text-foreground'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
                     }`}
                   >
                     <Shield className="w-3.5 h-3.5" />
@@ -146,7 +146,7 @@ const Navigation: React.FC = () => {
                     className={`flex items-center gap-1 px-2 sm:px-3 h-7 rounded-full text-[11px] font-semibold transition-all ${
                       isDriver
                         ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
-                        : 'text-muted-foreground hover:text-foreground'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
                     }`}
                   >
                     <Car className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ const Navigation: React.FC = () => {
                     className={`flex items-center gap-1 px-2 sm:px-3 h-7 rounded-full text-[11px] font-semibold transition-all ${
                       !isDriver
                         ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
-                        : 'text-muted-foreground hover:text-foreground'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
                     }`}
                   >
                     <Users className="w-3.5 h-3.5" />
@@ -242,7 +242,7 @@ const Navigation: React.FC = () => {
           hideBottomNav ? 'translate-y-[180%] opacity-0' : 'translate-y-0 opacity-100'
         }`}
       >
-        <div className="pointer-events-auto glass-strong rounded-full shadow-xl px-1.5 py-1.5">
+        <div className="pointer-events-auto glass-strong rounded-[28px] border border-border/60 shadow-2xl px-2 py-1.5">
           <div className="flex items-center justify-around">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
@@ -258,14 +258,14 @@ const Navigation: React.FC = () => {
                   key={item.path}
                   to={item.path}
                   data-tour={tourKey}
-                  className={`relative flex flex-col items-center justify-center min-w-[52px] h-12 px-2 rounded-full transition-all ${
+                  className={`relative flex flex-col items-center justify-center min-w-[56px] h-14 px-2 rounded-2xl transition-all ${
                     isActive
-                      ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
+                      ? 'bg-primary/10 text-primary'
                       : 'text-muted-foreground active:scale-95'
                   }`}
                 >
                   <item.icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.4 : 1.8} />
-                  <span className={`text-[9px] font-semibold mt-0.5 tracking-tight ${isActive ? 'opacity-100' : 'opacity-70'}`}>
+                  <span className={`text-[10px] font-semibold mt-1 tracking-tight ${isActive ? 'opacity-100' : 'opacity-70'}`}>
                     {item.label}
                   </span>
                 </Link>
@@ -274,14 +274,14 @@ const Navigation: React.FC = () => {
             {isAdmin && (
               <Link
                 to="/admin"
-                className={`relative flex flex-col items-center justify-center min-w-[52px] h-12 px-2 rounded-full transition-all ${
+                className={`relative flex flex-col items-center justify-center min-w-[56px] h-14 px-2 rounded-2xl transition-all ${
                   location.pathname === '/admin'
-                    ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
+                    ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground active:scale-95'
                 }`}
               >
                 <Shield className="w-[18px] h-[18px]" />
-                <span className={`text-[9px] font-semibold mt-0.5 tracking-tight ${location.pathname === '/admin' ? 'opacity-100' : 'opacity-70'}`}>
+                <span className={`text-[10px] font-semibold mt-1 tracking-tight ${location.pathname === '/admin' ? 'opacity-100' : 'opacity-70'}`}>
                   Admin
                 </span>
               </Link>
@@ -289,14 +289,14 @@ const Navigation: React.FC = () => {
             <Link
               to="/profile"
               data-tour="nav-profile"
-              className={`relative flex flex-col items-center justify-center min-w-[52px] h-12 px-2 rounded-full transition-all ${
+              className={`relative flex flex-col items-center justify-center min-w-[56px] h-14 px-2 rounded-2xl transition-all ${
                 location.pathname === '/profile'
-                  ? 'bg-gradient-to-br from-primary to-[hsl(var(--primary-glow))] text-primary-foreground shadow-cta'
+                  ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground active:scale-95'
               }`}
             >
               <User className="w-[18px] h-[18px]" />
-              <span className={`text-[9px] font-semibold mt-0.5 tracking-tight ${location.pathname === '/profile' ? 'opacity-100' : 'opacity-70'}`}>
+              <span className={`text-[10px] font-semibold mt-1 tracking-tight ${location.pathname === '/profile' ? 'opacity-100' : 'opacity-70'}`}>
                 Profil
               </span>
             </Link>
