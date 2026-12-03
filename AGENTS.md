@@ -23,3 +23,4 @@
 - Dashboard presentation is scoped under `.dashboard-page`; keep its styles isolated so visual updates do not change other screens or ride behavior.
 
 - Profile layout styles stay under `.profile-page`; preserve existing account, notification, vehicle and verification handlers while changing presentation.
+- City searches (search, passenger dashboard, city pairs) match passed-through cities by geocoding the typed name and checking the saved road route with the booking form's distance rule; without saved geometry they stay stop-only.

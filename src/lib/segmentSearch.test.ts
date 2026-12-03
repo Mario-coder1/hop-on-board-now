@@ -16,3 +16,21 @@ describe('seat segment search', () => {
     expect(searchSegment(ride, 'Nitra', '')?.dropoff.address).toBe('Košice');
   });
 });
+// Road Bratislava (17,48) → Trnava (17.58,48.37) → Žilina (18.74,49.22), Trnava not entered as a stop.
+const roadRide = { id: 'road', origin_address: 'Bratislava', destination_address: 'Žilina', origin_lat: 48, origin_lng: 17,
+  destination_lat: 49.22, destination_lng: 18.74, route_polyline: JSON.stringify([[17, 48], [17.58, 48.37], [18.2, 48.9], [18.74, 49.22]]) };
+const trnava: [number, number] = [17.58, 48.37];
+describe('passed-through city search', () => {
+  it('finds a city on the saved road route that is not a stop', () => {
+    expect(searchSegment(roadRide, 'Trnava', 'Žilina', { from: trnava })?.pickup).toEqual({ address: 'Trnava', lat: 48.37, lng: 17.58 });
+  });
+  it('rejects the reversed direction', () => {
+    expect(searchSegment(roadRide, 'Žilina', 'Trnava', { to: trnava })).toBeNull();
+  });
+  it('rejects a city far from the road', () => {
+    expect(searchSegment(roadRide, 'Košice', 'Žilina', { from: [21.26, 48.72] })).toBeNull();
+  });
+  it('without saved road geometry keeps stop-only matching', () => {
+    expect(searchSegment({ ...roadRide, route_polyline: null }, 'Trnava', 'Žilina', { from: trnava })).toBeNull();
+  });
+});

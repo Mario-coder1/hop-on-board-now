@@ -74,7 +74,7 @@ const CityPairRides = ({ fromSlug, toSlug, variantOverride }: CityPairRidesProps
         .select(`
           id, origin_address, destination_address, departure_time,
           available_seats, full_route_seats, price_per_seat, status,
-          origin_lat, origin_lng, destination_lat, destination_lng, ride_stops(address, lat, lng, stop_order),
+          origin_lat, origin_lng, destination_lat, destination_lng, route_polyline, max_detour_km, ride_stops(address, lat, lng, stop_order),
           driver:public_profiles!rides_driver_id_fkey(full_name, rating, avatar_url, total_rides)
         `)
         .in('status', DISCOVERABLE_RIDE_STATUSES)

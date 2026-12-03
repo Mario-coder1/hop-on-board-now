@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { geocodeCity } from '@/lib/geocodeCity';
 import { searchSegment, type SegmentSearchRide } from '@/lib/segmentSearch';
 
 export function useSearchSegmentSeats(rides: SegmentSearchRide[], from: string, to: string) {
@@ -12,8 +13,10 @@ export function useSearchSegmentSeats(rides: SegmentSearchRide[], from: string, 
     if (!active) { setLoading(false); return; }
     setLoading(true);
     const timer = setTimeout(async () => {
+      const [geoFrom, geoTo] = await Promise.all([from.trim() ? geocodeCity(from) : null, to.trim() ? geocodeCity(to) : null]);
+      if (cancelled) return;
       const results = await Promise.all(rides.map(async ride => {
-        const segment = searchSegment(ride, from, to);
+        const segment = searchSegment(ride, from, to, { from: geoFrom, to: geoTo });
         if (!segment) return [ride.id, 0] as const;
         const { data, error } = await supabase.rpc('get_ride_segment_seats', {
           _ride_id: ride.id, _pickup_lat: segment.pickup.lat, _pickup_lng: segment.pickup.lng,
