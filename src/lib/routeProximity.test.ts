@@ -1,11 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { isPointNearRoute, type LngLat } from './routeProximity';
+import { isPointNearRoute, parseRoutePolyline, type LngLat } from './routeProximity';
 
 const lachen: LngLat = [8.851077, 47.193207];
 const prasice: LngLat = [18.10723, 48.64315];
 const bratislava: LngLat = [17.1077, 48.1486];
 
 describe('booking route proximity', () => {
+  it('measures a city against the road segments, not just distant vertices', () => {
+    const road: LngLat[] = [[19.05, 48.735], [19.25, 48.735]];
+    expect(isPointNearRoute([19.15, 48.736], road, null, null, 1_000, true)).toBe(true);
+  });
+
+  it('does not treat damaged road coordinates as an out-of-range city', () => {
+    const road = parseRoutePolyline('[[17.1,48.1],[null,48.5]]');
+    expect(road).toBeNull();
+    expect(isPointNearRoute(bratislava, road, lachen, prasice, 15_000, true)).toBe(true);
+  });
+
+  it('preserves the chosen winding road instead of its endpoint straight line', () => {
+    const road: LngLat[] = [lachen, bratislava, prasice];
+    expect(parseRoutePolyline(JSON.stringify(road))).toEqual(road);
+    expect(isPointNearRoute(bratislava, road, lachen, prasice, 1_000, true)).toBe(true);
+    expect(isPointNearRoute(bratislava, null, lachen, prasice, 1_000)).toBe(false);
+  });
   it('accepts Bratislava when the saved route passes through it', () => {
     const savedRoute: LngLat[] = [lachen, bratislava, prasice];
     expect(isPointNearRoute(bratislava, savedRoute, lachen, prasice, 15_000, true)).toBe(true);

@@ -1,4 +1,5 @@
 # Project rules
+- Ride-detail maps display the persisted original road geometry used by booking proximity; Directions is only a missing-geometry display fallback, and obsolete map requests must be cancelled to avoid displaying a different route.
 - Tutorial step selection stays local to the guide and never changes account roles or booking state; the guide links into existing ride flows.
 - Ride examples share one component: signed-out visitors see dated, verified route/fare examples without identities or exact addresses; signed-in visitors use rideDiscovery and existing ride details without asserting segment capacity, preserving access policies and booking logic.
 - Seat capacity is server-managed per persisted original-route segment: serialize acceptance on the ride row, share segment eligibility across payment/free/company bookings, and never mutate seat counters in clients; missing geometry occupies the entire route conservatively.

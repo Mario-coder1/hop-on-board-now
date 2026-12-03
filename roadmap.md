@@ -1,4 +1,5 @@
 # Pripojenie v meste na ceste vodiča
+- [x] Mapa detailu používa rovnakú uloženú cestnú trasu ako kontrola dosahu; zastarané výpočty sa rušia a neplatná geometria neodmieta mesto. 23 testov prešlo, zostavenie bez chýb; prihlásený detail Piešťany – Bratislava zobrazuje čiaru po cestách. Presná zhoda s Google a konkrétne odmietané mesto čakajú na doplnenie používateľa; rezervácia nebola odoslaná.
 - [x] Všeobecne: mesto priamo na uloženej trase je dostupné a chýbajúca cestovná trasa nezamietne nástup/vystúpenie podľa priamky; uložená trasa má naďalej kontrolu max. obchádzky. Na reálnej jazde Lachen → Prašice je Bratislava bez chyby „mimo trasy“ a rezervácia je povolená; nič sa neodoslalo. Štyri kontroly geometrie a 12 regresných testov prešlo.
 
 # Moderný profil

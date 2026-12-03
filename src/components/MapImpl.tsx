@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { parseRoutePolyline } from '@/lib/routeProximity';
 
 interface MapProps {
   center?: [number, number];
@@ -94,43 +95,45 @@ const Map: React.FC<MapProps> = ({
   const originMarker = safeMarkers.find(m => m.type === 'origin');
   const destinationMarker = safeMarkers.find(m => m.type === 'destination');
 
-  // Fetch route from Mapbox Directions API with waypoints
+  const waypointKey = waypoints.map(wp => `${wp.lng},${wp.lat}`).join(';');
+
+  // A provided driver-selected route always wins. Cancel obsolete requests so
+  // changing endpoints cannot leave a previous city's route on the map.
   useEffect(() => {
-    if (!showRoute || !originMarker || !destinationMarker) {
-      setFetchedRoute(null);
+    setFetchedRoute(null);
+    if (providedRoute || !showRoute || !originMarker || !destinationMarker) {
       return;
     }
+
+    const controller = new AbortController();
 
     const fetchRoute = async () => {
       try {
         // Build coordinates string: origin;waypoint1;waypoint2;...;destination
         const coords = [
           `${originMarker.lng},${originMarker.lat}`,
-          ...waypoints.map(wp => `${wp.lng},${wp.lat}`),
+          ...(waypointKey ? [waypointKey] : []),
           `${destinationMarker.lng},${destinationMarker.lat}`
         ].join(';');
 
         const response = await fetch(
-          `https://api.mapbox.com/directions/v5/mapbox/driving/${coords}?geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`
+          `https://api.mapbox.com/directions/v5/mapbox/driving/${coords}?geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`,
+          { signal: controller.signal }
         );
+        if (!response.ok) throw new Error(`Directions failed: ${response.status}`);
         const data = await response.json();
-        
-        if (data.routes && data.routes[0]) {
-          setFetchedRoute(data.routes[0].geometry.coordinates);
-          
-          // If callback provided, send the polyline (we'll encode it)
-          if (onRouteCalculated && data.routes[0].geometry) {
-            // Store as JSON string for database
-            onRouteCalculated(JSON.stringify(data.routes[0].geometry.coordinates));
-          }
-        }
+        const roadRoute = parseRoutePolyline(JSON.stringify(data.routes?.[0]?.geometry?.coordinates));
+        if (!roadRoute || controller.signal.aborted) return;
+        setFetchedRoute(roadRoute);
+        onRouteCalculated?.(JSON.stringify(roadRoute));
       } catch (error) {
-        console.error('Error fetching route:', error);
+        if (!controller.signal.aborted) console.error('Error fetching route:', error);
       }
     };
 
     fetchRoute();
-  }, [showRoute, originMarker?.lat, originMarker?.lng, destinationMarker?.lat, destinationMarker?.lng, waypoints, onRouteCalculated]);
+    return () => controller.abort();
+  }, [providedRoute, showRoute, originMarker?.lat, originMarker?.lng, destinationMarker?.lat, destinationMarker?.lng, waypointKey, onRouteCalculated]);
 
   const route = providedRoute || fetchedRoute;
 
@@ -547,7 +550,8 @@ const Map: React.FC<MapProps> = ({
 
   // Draw route on map
   useEffect(() => {
-    if (!map.current || !route || route.length < 2) return;
+    const currentMap = map.current;
+    if (!currentMap) return;
 
     const sourceId = 'route';
     const glowId = 'route-glow';
@@ -559,11 +563,13 @@ const Map: React.FC<MapProps> = ({
 
       // Remove existing route layers if any (in correct order)
       [layerId, casingId, glowId].forEach(id => {
-        if (map.current!.getLayer(id)) map.current!.removeLayer(id);
+        if (currentMap.getLayer(id)) currentMap.removeLayer(id);
       });
       if (map.current.getSource(sourceId)) {
         map.current.removeSource(sourceId);
       }
+
+      if (!route || route.length < 2) return;
 
       map.current.addSource(sourceId, {
         type: 'geojson',
@@ -635,11 +641,12 @@ const Map: React.FC<MapProps> = ({
       }
     };
 
-    if (map.current.isStyleLoaded()) {
+    if (currentMap.isStyleLoaded()) {
       addRoute();
     } else {
-      map.current.on('load', addRoute);
+      currentMap.on('load', addRoute);
     }
+    return () => { currentMap.off('load', addRoute); };
   }, [route]);
 
   return (

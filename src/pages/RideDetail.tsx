@@ -248,13 +248,18 @@ const RideDetail = () => {
   const { seats: segmentSeats, loading: segmentLoading } = useSegmentSeats(ride?.id, pickup, dropoff, ride?.available_seats);
   const bookingSeats = segmentSeats ?? 0;
 
+  // Display the same persisted road geometry used by booking and pricing.
+  // Missing geometry may be drawn by Directions, but must not introduce a new
+  // booking restriction based on a route the driver never selected.
+  const savedRoadRoute = useMemo(() => parseRoutePolyline(ride?.route_polyline), [ride?.route_polyline]);
+
   // Verify pickup/dropoff lie within reasonable distance from the ride's route.
   // Threshold = max(driver's declared detour, 15 km default).
   const routeCheck = useMemo(() => {
     if (!ride) return { pickupOk: true, dropoffOk: true, thresholdKm: 0 };
     const detourKm = Math.max(Number(ride.max_detour_km) || 0, 15);
     const thresholdM = detourKm * 1000;
-    const route = parseRoutePolyline(ride.route_polyline);
+    const route = savedRoadRoute;
     const origin: LngLat = [Number(ride.origin_lng), Number(ride.origin_lat)];
     const dest: LngLat = [Number(ride.destination_lng), Number(ride.destination_lat)];
     const pickupOk = !pickup.lat
@@ -264,7 +269,7 @@ const RideDetail = () => {
       ? true
       : isPointNearRoute([dropoff.lng, dropoff.lat], route, origin, dest, thresholdM, true);
     return { pickupOk, dropoffOk, thresholdKm: detourKm };
-  }, [ride, pickup, dropoff]);
+  }, [ride, pickup, dropoff, savedRoadRoute]);
 
   useEffect(() => {
     if (!id) return;
@@ -1322,7 +1327,7 @@ const RideDetail = () => {
 
             {/* Mapa s trasou — na samom konci, pod dôležitými informáciami */}
             <div className="lg:col-span-3">
-              <Map markers={[...markers, ...gasStations]} waypoints={waypoints} showRoute className="h-[400px]" />
+              <Map markers={[...markers, ...gasStations]} waypoints={waypoints} route={savedRoadRoute ?? undefined} showRoute={!savedRoadRoute} className="h-[400px]" />
             </div>
           </div>
         </motion.div>

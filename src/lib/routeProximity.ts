@@ -23,9 +23,11 @@ export const parseRoutePolyline = (raw: string | null | undefined): LngLat[] | n
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) return null;
-    // Validate shape
-    if (!Array.isArray(parsed[0]) || parsed[0].length !== 2) return null;
+    if (!Array.isArray(parsed) || parsed.length < 2) return null;
+    if (!parsed.every(point => Array.isArray(point) && point.length === 2 &&
+      typeof point[0] === 'number' && typeof point[1] === 'number' &&
+      Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
+      Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90)) return null;
     return parsed as LngLat[];
   } catch {
     return null;
