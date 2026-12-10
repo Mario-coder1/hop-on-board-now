@@ -54,6 +54,7 @@ interface Ride {
   price_per_seat: number;
   status: string;
   route_polyline: string | null;
+  live_route_polyline?: string | null;
   max_detour_km: number | null;
   driver: {
     full_name: string | null;
@@ -333,7 +334,7 @@ const SearchRides = () => {
         const detourM = Math.max(0, Number(ride.max_detour_km) || 0) * 1000;
         const effectiveRadiusM = Math.max(radiusM, detourM);
         if (nearMeEnabled && myLocation) {
-          const route = parseRoutePolyline(ride.route_polyline);
+          const route = parseRoutePolyline(ride.live_route_polyline ?? null) ?? parseRoutePolyline(ride.route_polyline);
           const fallbackOrigin: LngLat = [Number(ride.origin_lng), Number(ride.origin_lat)];
           const fallbackDest: LngLat = [Number(ride.destination_lng), Number(ride.destination_lat)];
           nearMe = isPointNearRoute(myLocation, route, fallbackOrigin, fallbackDest, effectiveRadiusM);

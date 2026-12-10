@@ -34,3 +34,13 @@ describe('passed-through city search', () => {
     expect(searchSegment({ ...roadRide, route_polyline: null }, 'Trnava', 'Žilina', { from: trnava })).toBeNull();
   });
 });
+describe('driver rerouted around traffic', () => {
+  // Detour via Nitra (18.08,48.31) instead of Trnava.
+  const rerouted = { ...roadRide, live_route_polyline: JSON.stringify([[17, 48], [18.08, 48.31], [18.6, 48.9], [18.74, 49.22]]) };
+  it('finds a city on the new route', () => {
+    expect(searchSegment(rerouted, 'Nitra', 'Žilina', { from: [18.08, 48.31] })).not.toBeNull();
+  });
+  it('no longer offers a city only on the original route', () => {
+    expect(searchSegment(rerouted, 'Trnava', 'Žilina', { from: trnava })).toBeNull();
+  });
+});

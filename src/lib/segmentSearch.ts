@@ -6,6 +6,8 @@ export type SegmentSearchRide = {
   origin_lat: number; origin_lng: number; destination_lat: number; destination_lng: number;
   ride_stops?: SearchStop[];
   route_polyline?: string | null;
+  /** Driver-chosen path (e.g. around traffic); search prefers it over the original. */
+  live_route_polyline?: string | null;
   max_detour_km?: number | null;
 };
 type Point = { address: string; lat: number; lng: number };
@@ -28,7 +30,7 @@ export function searchSegment(ride: SegmentSearchRide, from: string, to: string,
 
   // A city the driver only passes through: use the saved road route. Without
   // saved geometry we keep the stop-only match rather than guessing.
-  const route = parseRoutePolyline(ride.route_polyline ?? null);
+  const route = parseRoutePolyline(ride.live_route_polyline ?? null) ?? parseRoutePolyline(ride.route_polyline ?? null);
   if (!route) return null;
   const limit = searchThresholdM(ride);
   const onRoute = (p: LngLat | null | undefined, query: string): Point | null =>
