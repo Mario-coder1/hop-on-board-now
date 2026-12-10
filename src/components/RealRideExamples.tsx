@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, MapPin, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DriverSpokenLanguages from '@/components/DriverSpokenLanguages';
+import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { supabase } from '@/integrations/supabase/client';
 import { useRidesRealtime } from '@/hooks/useRidesRealtime';
 import { DISCOVERABLE_RIDE_STATUSES, filterJoinableRides, joinableRidesFilter } from '@/lib/rideDiscovery';
@@ -24,6 +25,8 @@ type ExampleRide = {
   destination_address: string;
   departure_time: string;
   price_per_seat: number;
+  live_route_polyline?: string | null;
+  route_change_history?: unknown;
   driver: { full_name: string | null; spoken_languages: string[] | null } | null;
 };
 
@@ -40,7 +43,7 @@ export default function RealRideExamples() {
     const current = ++request.current;
     try {
       const { data, error } = await supabase.from('rides').select(`
-        id, origin_address, destination_address, departure_time, price_per_seat,
+        id, origin_address, destination_address, departure_time, price_per_seat, live_route_polyline, route_change_history,
         driver:public_profiles!rides_driver_id_fkey(full_name, spoken_languages)
       `).in('status', DISCOVERABLE_RIDE_STATUSES).or(joinableRidesFilter())
         .neq('category', 'airport').gt('available_seats', 0)
@@ -129,6 +132,7 @@ export default function RealRideExamples() {
               </div>
               <p className="mt-3 text-sm break-words">{ride.driver?.full_name || 'Vodič'}</p>
               <DriverSpokenLanguages languages={ride.driver?.spoken_languages} />
+              <RouteChangeHistory history={ride.route_change_history} liveRoute={ride.live_route_polyline} />
               <div className="mt-auto pt-4">
                 <Button asChild className="w-full">
                   <Link to={`/ride/${ride.id}`}>Pozrieť jazdu <ArrowRight className="ml-2 h-4 w-4" /></Link>

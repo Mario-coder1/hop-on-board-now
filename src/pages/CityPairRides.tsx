@@ -5,6 +5,7 @@ import { ArrowRight, Clock, MapPin, Users, Star, Search } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import SEO from '@/components/SEO';
 import RideBadge from '@/components/RideBadge';
+import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -18,6 +19,7 @@ import { sk } from 'date-fns/locale';
 import { formatDbDate } from '@/lib/datetime';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useSearchSegmentSeats } from '@/hooks/useSearchSegmentSeats';
+import { useRidesRealtime } from '@/hooks/useRidesRealtime';
 
 interface Ride {
   id: string;
@@ -26,6 +28,8 @@ interface Ride {
   departure_time: string;
   available_seats: number;
   full_route_seats?: number | null;
+  live_route_polyline?: string | null;
+  route_change_history?: unknown;
   price_per_seat: number;
   status: string;
   origin_lat: number;
@@ -57,6 +61,8 @@ const CityPairRides = ({ fromSlug, toSlug, variantOverride }: CityPairRidesProps
   const segmentSearch = useSearchSegmentSeats(candidates, fromCity.name, toCity.name);
   const rides = candidates.filter(r => (segmentSearch.counts[r.id] ?? 0) > 0);
   const [loading, setLoading] = useState(true);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  useRidesRealtime(() => setRefreshVersion(version => version + 1), 'city-pair-route-history');
 
   const km = useMemo(() => distanceKm(fromCity, toCity), [fromCity, toCity]);
   const minutes = useMemo(() => estimatedDurationMin(km), [km]);
@@ -73,7 +79,7 @@ const CityPairRides = ({ fromSlug, toSlug, variantOverride }: CityPairRidesProps
         .from('rides')
         .select(`
           id, origin_address, destination_address, departure_time,
-          available_seats, full_route_seats, price_per_seat, status,
+          available_seats, full_route_seats, price_per_seat, status, route_change_history,
           origin_lat, origin_lng, destination_lat, destination_lng, route_polyline, live_route_polyline, max_detour_km, ride_stops(address, lat, lng, stop_order),
           driver:public_profiles!rides_driver_id_fkey(full_name, rating, avatar_url, total_rides)
         `)
@@ -89,7 +95,7 @@ const CityPairRides = ({ fromSlug, toSlug, variantOverride }: CityPairRidesProps
       }
     })();
     return () => { cancelled = true; };
-  }, [fromCity.slug, toCity.slug]);
+  }, [fromCity.slug, toCity.slug, refreshVersion]);
 
   const avgPrice = rides.length
     ? Math.round(rides.reduce((s, r) => s + Number(r.price_per_seat), 0) / rides.length * 10) / 10
@@ -282,6 +288,7 @@ const CityPairRides = ({ fromSlug, toSlug, variantOverride }: CityPairRidesProps
                           <div className="font-semibold text-sm truncate text-muted-foreground">→ {ride.destination_address}</div>
                         </div>
                       </div>
+                      <RouteChangeHistory history={ride.route_change_history} liveRoute={ride.live_route_polyline} />
                       <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
                         <div className="flex items-center gap-2 text-xs">
                           <span className="font-medium">{ride.driver?.full_name || 'Vodič'}</span>

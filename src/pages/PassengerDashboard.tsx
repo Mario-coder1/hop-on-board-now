@@ -17,6 +17,7 @@ import { useRidesRealtime } from '@/hooks/useRidesRealtime';
 import { useSearchSegmentSeats } from '@/hooks/useSearchSegmentSeats';
 import LocationSearchInput from '@/components/LocationSearchInput';
 import DriverSpokenLanguages from '@/components/DriverSpokenLanguages';
+import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 
@@ -38,6 +39,8 @@ interface Ride {
   departure_time: string;
   available_seats: number;
   full_route_seats?: number | null;
+  live_route_polyline?: string | null;
+  route_change_history?: unknown;
   ride_stops?: { address: string; lat: number; lng: number; stop_order: number }[];
   price_per_seat: number;
   status: string;
@@ -491,6 +494,7 @@ const PassengerDashboard: React.FC = () => {
                             </div>
                           </div>
                           <DriverSpokenLanguages languages={ride.driver?.spoken_languages} />
+                          <RouteChangeHistory history={ride.route_change_history} liveRoute={ride.live_route_polyline} />
                         </div>
                       </div>
                     </Link>

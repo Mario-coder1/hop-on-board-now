@@ -1596,6 +1596,7 @@ export type Database = {
           origin_lng: number
           pets_allowed: boolean | null
           price_per_seat: number
+          route_change_history: NonNullable<Json>
           route_polyline: string | null
           smoking_allowed: boolean | null
           status: Database["public"]["Enums"]["ride_status"] | null
@@ -1638,6 +1639,7 @@ export type Database = {
           origin_lng: number
           pets_allowed?: boolean | null
           price_per_seat: number
+          route_change_history?: NonNullable<Json>
           route_polyline?: string | null
           smoking_allowed?: boolean | null
           status?: Database["public"]["Enums"]["ride_status"] | null
@@ -1679,6 +1681,7 @@ export type Database = {
           origin_lng?: number
           pets_allowed?: boolean | null
           price_per_seat?: number
+          route_change_history?: NonNullable<Json>
           route_polyline?: string | null
           smoking_allowed?: boolean | null
           status?: Database["public"]["Enums"]["ride_status"] | null

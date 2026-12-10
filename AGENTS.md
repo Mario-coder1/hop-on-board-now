@@ -1,4 +1,5 @@
 # Project rules
+- Route-change history is a server-maintained JSON timestamp/action log on rides, appended only for distinct live-path changes; preserve existing ride access and never infer legacy times from updated_at. All passenger list cards share RouteChangeHistory so expansion does not navigate into the ride.
 - Ride-detail maps display the persisted original road geometry used by booking proximity; Directions is only a missing-geometry display fallback, and obsolete map requests must be cancelled to avoid displaying a different route.
 - Tutorial step selection stays local to the guide and never changes account roles or booking state; the guide links into existing ride flows.
 - Ride examples share one component: signed-out visitors see dated, verified route/fare examples without identities or exact addresses; signed-in visitors use rideDiscovery and existing ride details without asserting segment capacity, preserving access policies and booking logic.

@@ -15,6 +15,7 @@ import SEO from '@/components/SEO';
 import RouteAlerts from '@/components/RouteAlerts';
 import LocationSearchInput from '@/components/LocationSearchInput';
 import DriverSpokenLanguages from '@/components/DriverSpokenLanguages';
+import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { supabase } from '@/integrations/supabase/client';
 import { sk } from 'date-fns/locale';
 import { formatDbDate, parseDbTimestamp } from '@/lib/datetime';
@@ -55,6 +56,7 @@ interface Ride {
   status: string;
   route_polyline: string | null;
   live_route_polyline?: string | null;
+  route_change_history?: unknown;
   max_detour_km: number | null;
   driver: {
     full_name: string | null;
@@ -827,12 +829,7 @@ const SearchRides = () => {
                             </div>
                           )}
 
-                          {ride.live_route_polyline && (
-                            <div className="mb-3 flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
-                              <ArrowUpDown className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                              <span>Vodič zmenil trasu (napr. kvôli kolóne) — zobrazuje sa nová trasa.</span>
-                            </div>
-                          )}
+                          <RouteChangeHistory history={ride.route_change_history} liveRoute={ride.live_route_polyline} />
 
                           {/* Driver detour willingness badge */}
                           {Number(ride.max_detour_km) > 0 && (
