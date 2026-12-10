@@ -827,6 +827,13 @@ const SearchRides = () => {
                             </div>
                           )}
 
+                          {ride.live_route_polyline && (
+                            <div className="mb-3 flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
+                              <ArrowUpDown className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span>Vodič zmenil trasu (napr. kvôli kolóne) — zobrazuje sa nová trasa.</span>
+                            </div>
+                          )}
+
                           {/* Driver detour willingness badge */}
                           {Number(ride.max_detour_km) > 0 && (
                             <div className="mb-3">
@@ -927,7 +934,7 @@ const SearchRides = () => {
             {/* Map - hidden on mobile, shown on lg */}
             <div className="hidden lg:block lg:sticky lg:top-24">
               <div className="relative">
-                <Map markers={markers} onMarkerClick={handleMarkerClick} className="h-[600px]" />
+                <Map markers={markers} onMarkerClick={handleMarkerClick} route={selectedMapRide ? (parseRoutePolyline(selectedMapRide.live_route_polyline ?? null) ?? parseRoutePolyline(selectedMapRide.route_polyline) ?? undefined) : undefined} className="h-[600px]" />
 
                 <AnimatePresence>
                   {selectedMapRide && (
