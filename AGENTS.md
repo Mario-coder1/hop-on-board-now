@@ -25,3 +25,7 @@
 
 - Profile layout styles stay under `.profile-page`; preserve existing account, notification, vehicle and verification handlers while changing presentation.
 - City searches (search, passenger dashboard, city pairs) match passed-through cities by geocoding the typed name and checking the saved road route with the booking form's distance rule; without saved geometry they stay stop-only.
+
+- Group bookings persist immutable ride_requests.seats_count; capacity sums seats per original-route segment, never request rows. One request/PIN covers the party's shared pickup/dropoff.
+- Group cash totals multiply rounded unit fare; TakeMe fee is 15% with a €1 minimum per seat. One free credit waives one seat fee, redeemed atomically with a verified paid booking and returned once on pre-boarding rejection/cancellation.
+- Use the shared runtime-neutral groupBooking helper for web and checkout quantities/totals, and the atomic company group RPC for company bookings; never use a post-insert company claim.

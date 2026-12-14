@@ -19,6 +19,7 @@ import { buildInvoiceNumber, downloadInvoice } from '@/lib/invoice';
 
 interface Trip {
   id: string;
+  seats_count?: number;
   status: string;
   pickup_address: string;
   created_at: string;
@@ -361,12 +362,13 @@ const MyTrips = () => {
                             <span className="display-mono text-2xl sm:text-3xl font-extrabold text-foreground leading-none tracking-tight">
                               {ride?.price_per_seat ?? '—'}
                             </span>
-                            <span className="text-sm text-muted-foreground font-semibold">€</span>
+                            <span className="text-sm text-muted-foreground font-semibold">€/miesto</span>
                           </div>
                         </div>
 
                         {ride ? (
                           <div className="cursor-pointer" onClick={() => navigate(`/ride/${ride.id}`)}>
+                            <p className="mb-2 text-sm font-medium text-primary">Počet rezervovaných miest: {trip.seats_count ?? 1}</p>
                             <div className="flex gap-3.5">
                               <div className="flex flex-col items-center pt-1">
                                 <span className="text-[11px] font-mono font-bold tabular-nums text-foreground">{time}</span>

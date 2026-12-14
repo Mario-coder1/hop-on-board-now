@@ -47,7 +47,7 @@ serve(async (req) => {
     // Load the request with ride and passenger details (trusted DB data, not client input).
     const { data: request, error: reqErr } = await supabase
       .from('ride_requests')
-      .select('id, ride_id, passenger_id, pickup_address, rides!inner(driver_id, origin_address, destination_address, departure_time, price_per_seat)')
+      .select('id, ride_id, passenger_id, seats_count, pickup_address, rides!inner(driver_id, origin_address, destination_address, departure_time, price_per_seat)')
       .eq('id', request_id)
       .single();
 
@@ -89,6 +89,7 @@ serve(async (req) => {
       templateData: {
         driverName: driverProfile.full_name,
         passengerName: passengerProfile?.full_name || 'Cestujúci',
+        seatsCount: String(request.seats_count ?? 1),
         originAddress: ride?.origin_address,
         destinationAddress: ride?.destination_address,
         pickupAddress: request.pickup_address,

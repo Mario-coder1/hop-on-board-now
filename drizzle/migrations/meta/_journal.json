@@ -288,6 +288,20 @@
       "when": 1796906690135,
       "tag": "0040_test_live_route_history_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797230954030,
+      "tag": "0041_group_booking_seat_capacity",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797231024751,
+      "tag": "0042_group_booking_payment_credit",
+      "breakpoints": true
     }
   ]
 }

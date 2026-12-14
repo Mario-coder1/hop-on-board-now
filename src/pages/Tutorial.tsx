@@ -42,7 +42,7 @@ const passengerSteps: Step[] = [
   {
     label: 'Rezervuj', title: 'Vyber si svoje miesto.',
     description: 'V detaile jazdy zadaj presný nástup, výstup a počet miest. Potom pošli žiadosť vodičovi.',
-    checklist: ['Skontroluj cenu svojho úseku aj samostatný poplatok TakeMe.', 'Prvá rezervácia je bez poplatku; cestovné platíš vodičovi v hotovosti.'],
+    checklist: ['Vyber počet cestujúcich vrátane seba a skontroluj celkovú cenu.', 'Pri prvej rezervácii je poplatok za jedno miesto zdarma; cestovné platíš vodičovi v hotovosti.'],
     tip: 'Odoslaná žiadosť ešte nie je schválené miesto. Počkaj na potvrdenie vodiča.',
     icon: CreditCard, image: null, alt: 'Samostatné cestovné a rezervačný poplatok',
   },
@@ -179,7 +179,7 @@ const Tutorial = () => {
                     <p className="mb-6 flex items-center gap-2 text-sm font-semibold text-primary"><CreditCard className="h-5 w-5" /> Tvoja rezervácia</p>
                     <div className="border-y border-border py-5"><p className="text-sm text-muted-foreground">Cestovné za tvoj úsek</p><p className="mt-2 text-xl font-semibold tracking-normal">V hotovosti vodičovi</p></div>
                     <div className="border-b border-border py-5"><p className="text-sm text-muted-foreground">Poplatok TakeMe · prvá rezervácia</p><p className="mt-2 text-3xl font-bold tracking-normal text-success">0 €</p></div>
-                    <p className="mt-5 text-sm leading-relaxed text-muted-foreground">Ďalšie rezervácie: 15 % z ceny úseku, najmenej 1 €. Cestovné sa platí osobitne.</p>
+                    <p className="mt-5 text-sm leading-relaxed text-muted-foreground">Poplatok je 15 % z ceny úseku, najmenej 1 € za každé miesto. Zdarma je iba poplatok za jedno miesto. Cestovné sa platí osobitne.</p>
                   </div>}
                 </div>
               </motion.div>
@@ -192,14 +192,14 @@ const Tutorial = () => {
 
           <section className="mt-8 flex items-start gap-4 border-b border-border pb-8">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success"><Gift className="h-5 w-5" /></span>
-            <div><h2 className="text-lg font-semibold tracking-normal">Prvá rezervácia bez poplatku</h2><p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">Cestovné platíš vodičovi v hotovosti. Pri ďalších rezerváciách je poplatok TakeMe 15 % z ceny tvojho úseku, najmenej 1 €. Presný rozpis uvidíš pred potvrdením.</p></div>
+            <div><h2 className="text-lg font-semibold tracking-normal">Prvé miesto bez poplatku</h2><p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">Cestovné za všetkých cestujúcich platíš vodičovi v hotovosti. Poplatok TakeMe je 15 % z ceny úseku, najmenej 1 € za každé miesto. Pri prvej rezervácii je poplatok za jedno miesto zdarma. Presný rozpis uvidíš pred potvrdením.</p></div>
           </section>
 
           <section className="py-8" aria-labelledby="tutorial-questions">
             <h2 id="tutorial-questions" className="mb-3 text-xl font-bold tracking-normal">Ešte niečo pred cestou?</h2>
             <Accordion type="single" collapsible>
               <AccordionItem value="approval"><AccordionTrigger className="text-left tracking-normal">Mám miesto hneď po odoslaní žiadosti?</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">Nie. Žiadosť musí vodič schváliť. Jeho rozhodnutie nájdeš v aplikácii a dostaneš aj upozornenie.</AccordionContent></AccordionItem>
-              <AccordionItem value="payment"><AccordionTrigger className="text-left tracking-normal">Čo platím online a čo vodičovi?</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">Online platíš iba rezervačný poplatok TakeMe. Prvá rezervácia je bez tohto poplatku. Samotné cestovné za tvoj úsek platíš vodičovi osobitne v hotovosti.</AccordionContent></AccordionItem>
+              <AccordionItem value="payment"><AccordionTrigger className="text-left tracking-normal">Čo platím online a čo vodičovi?</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">Online platíš iba rezervačný poplatok TakeMe za každé miesto. Pri prvej rezervácii je poplatok za jedno miesto zdarma; ostatné miesta sú spoplatnené. Samotné cestovné za celú skupinu platíš vodičovi osobitne v hotovosti.</AccordionContent></AccordionItem>
               <AccordionItem value="no-ride"><AccordionTrigger className="text-left tracking-normal">Čo ak nenájdem svoju trasu?</AccordionTrigger><AccordionContent className="text-muted-foreground">Nastav upozornenie na trasu alebo pridaj požiadavku na odvoz.<Button asChild variant="link" className="mt-2 h-auto whitespace-normal px-0 tracking-normal"><Link to="/auth?next=%2Fhladam-odvoz">Hľadám odvoz <ArrowRight /></Link></Button></AccordionContent></AccordionItem>
               <AccordionItem value="end"><AccordionTrigger className="text-left tracking-normal">Kedy sa jazda ukončí?</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">Vodič ukončí celú jazdu tlačidlom „Som v cieli“ a potvrdením. Poloha GPS ani príchod do centra mesta ju automaticky neukončia.</AccordionContent></AccordionItem>
             </Accordion>

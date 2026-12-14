@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient, corsHeaders } from "../_shared/stripe.ts";
 import { isRideOpenForBooking } from "../_shared/rideBooking.ts";
+import { bookingSeatCount, groupBookingTotals } from '../_shared/groupBooking.ts';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -16,6 +17,9 @@ Deno.serve(async (req) => {
       dropoff_address, dropoff_lat, dropoff_lng,
       message, environment, return_url,
     } = body;
+    let seatsCount: number;
+    try { seatsCount = bookingSeatCount(body.seats_count === undefined ? 1 : body.seats_count); }
+    catch (e) { return new Response(JSON.stringify({ error: (e as Error).message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
     if (!ride_id || !pickup_address || pickup_lat == null || pickup_lng == null) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), {
@@ -91,7 +95,7 @@ Deno.serve(async (req) => {
       _ride_id: ride_id, _pickup_lat: Number(pickup_lat), _pickup_lng: Number(pickup_lng),
       _dropoff_lat: dropoff_lat == null ? null : Number(dropoff_lat), _dropoff_lng: dropoff_lng == null ? null : Number(dropoff_lng),
     });
-    if (seatError || !segmentSeats) return new Response(JSON.stringify({ error: 'Na zvolenom úseku už nie je voľné miesto' }), {
+    if (seatError || Number(segmentSeats) < seatsCount) return new Response(JSON.stringify({ error: 'Na zvolenom úseku nie je dostatok voľných miest pre všetkých cestujúcich' }), {
       status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
@@ -177,9 +181,18 @@ Deno.serve(async (req) => {
     const ratio = totalM > 0 ? Math.min(1, Math.max(0, segmentM / totalM)) : 1;
     const fullPrice = Number(ride.price_per_seat);
     const proportional = hasDropoff;
-    const cashToDriver = Math.round((proportional ? fullPrice * ratio : fullPrice) * 100) / 100;
+    const unitCash = Math.round((proportional ? fullPrice * ratio : fullPrice) * 100) / 100;
+    const { data: credits } = body.use_free_credit === true
+      ? await supabase.from('booking_credits').select('free_credits').eq('profile_id', profile.id).maybeSingle()
+      : { data: null };
+    const freeSeat = body.use_free_credit === true && Number(credits?.free_credits ?? 0) > 0;
+    if (body.use_free_credit === true && !freeSeat) {
+      return new Response(JSON.stringify({ error: 'Bezplatné miesto už nie je dostupné. Obnovte rezerváciu a skontrolujte cenu.' }), {
+        status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     // Rezervačný poplatok = 15 % z ceny jazdy (úseku podľa km), minimálne 1 €.
-    const bookingFee = Math.max(1, Math.round(cashToDriver * 0.15 * 100) / 100);
+    const { cashToDriver, bookingFee } = groupBookingTotals(unitCash, seatsCount, freeSeat);
     const chargedAmount = bookingFee;
     const amountCents = Math.round(chargedAmount * 100);
     if (!amountCents || amountCents < 50) {
@@ -198,7 +211,7 @@ Deno.serve(async (req) => {
           currency: "eur",
           product_data: {
             name: `Rezervačný poplatok TakeMe: ${ride.origin_address} → ${ride.destination_address} (${segmentKm.toFixed(1)} km)`,
-            description: `Cenu jazdy ${cashToDriver.toFixed(2)} € platíte vodičovi v hotovosti.`,
+            description: `${seatsCount} miest. Cenu jazdy ${cashToDriver.toFixed(2)} € platíte vodičovi v hotovosti.${freeSeat ? ' Poplatok za jedno miesto zdarma.' : ''}`,
           },
           unit_amount: amountCents,
         },
@@ -215,10 +228,12 @@ Deno.serve(async (req) => {
           ? { capture_method: "manual" as const } : {}),
         description: `Rezervačný poplatok za jazdu`,
         metadata: {
-          ride_id, passenger_profile_id: profile.id,
+          ride_id, passenger_profile_id: profile.id, seats_count: String(seatsCount),
         },
       },
       metadata: {
+        seats_count: String(seatsCount),
+        free_seat: freeSeat ? '1' : '0',
         kind: "ride_payment",
         ride_id,
         passenger_profile_id: profile.id,

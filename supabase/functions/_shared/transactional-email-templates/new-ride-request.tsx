@@ -16,6 +16,7 @@ import type { TemplateEntry } from './registry.ts'
 interface Props {
   driverName?: string
   passengerName?: string
+  seatsCount?: string
   originAddress?: string
   destinationAddress?: string
   pickupAddress?: string
@@ -27,6 +28,7 @@ interface Props {
 const Email = ({
   driverName,
   passengerName,
+  seatsCount,
   originAddress,
   destinationAddress,
   pickupAddress,
@@ -51,6 +53,7 @@ const Email = ({
         </Text>
 
         <Section style={detailsBox}>
+          <Text style={detailRow}><strong>Počet cestujúcich / miest:</strong> {seatsCount || '1'}</Text>
           <Text style={detailRow}>
             <strong>Trasa:</strong> {originAddress || '—'} → {destinationAddress || '—'}
           </Text>

@@ -96,3 +96,8 @@
 - [x] Vodič môže vybrať alternatívnu cestu alebo prejazd cez obec/ulicu; cieľ, zastávky, miesta cestujúcich a ceny zostávajú zachované, živá cesta sa ukladá samostatne.
 - [x] 12 cielených testov prešlo, mapa aj simulované uloženie overené na počítači a telefóne bez pretečenia; zostavenie bez chýb.
 - [ ] Uloženie počas skutočnej jazdy a živé zobrazenie u cestujúceho: účet nemá aktívnu jazdu; simulované overenie nie je náhradou tohto testu.
+
+# Rezervácia viacerých miest
+- [x] Výber počtu osôb, uloženie a serverová kontrola kapacity všetkých miest. Integračná skúška prijala skupinu, odmietla preplnenie, zakázala zmenu počtu a overila vrátenie miest aj nadväzujúce úseky; všetky skúšobné údaje boli vrátené späť.
+- [x] Cena a poplatok za každé miesto; zdarma iba jedno miesto, aj pri skupinovej platbe. Kredit sa uplatní spolu s overenou platbou a vráti iba raz pri zrušení pred nástupom; firemné jazdy používajú spoločné potvrdenie a limity.
+- [x] Počet osôb u vodiča/cestujúceho, 47 testov prešlo, aktuálne zostavenie bez chýb. Prihlásený formulár na počítači a mobile so simulovanou jazdou overil 2/3 miesta, jedno bezplatné miesto, blokovanie 4 osôb a desatinného počtu; vodič aj moje jazdy zobrazili skupinu. Platobné funkcie nasadené; skutočná platba kartou, jej refundácia a firemná rezervácia neboli vykonané. Zverejnenie rozhrania čaká na používateľa.

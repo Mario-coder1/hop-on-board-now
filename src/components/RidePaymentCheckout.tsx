@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface RidePaymentCheckoutProps {
   rideId: string;
+  seatsCount?: number;
+  useFreeCredit?: boolean;
   pickup: { address: string; lat: number; lng: number };
   dropoff: { address?: string; lat?: number; lng?: number };
   message?: string;
@@ -12,12 +14,14 @@ interface RidePaymentCheckoutProps {
 }
 
 export function RidePaymentCheckout({
-  rideId, pickup, dropoff, message, returnUrl,
+  rideId, pickup, dropoff, message, returnUrl, seatsCount = 1, useFreeCredit = false,
 }: RidePaymentCheckoutProps) {
   const fetchClientSecret = useCallback(async (): Promise<string> => {
     const { data, error } = await supabase.functions.invoke("create-ride-payment", {
       body: {
         ride_id: rideId,
+        seats_count: seatsCount,
+        use_free_credit: useFreeCredit,
         pickup_address: pickup.address,
         pickup_lat: pickup.lat,
         pickup_lng: pickup.lng,
@@ -33,7 +37,7 @@ export function RidePaymentCheckout({
       throw new Error(error?.message || data?.error || "Nepodarilo sa vytvoriť platobnú reláciu");
     }
     return data.clientSecret;
-  }, [rideId, pickup, dropoff, message, returnUrl]);
+  }, [rideId, pickup, dropoff, message, returnUrl, seatsCount, useFreeCredit]);
 
   if (!isPaymentsEnabled()) {
     return null;

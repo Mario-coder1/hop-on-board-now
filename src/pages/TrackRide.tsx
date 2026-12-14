@@ -32,6 +32,7 @@ interface DriverInfo {
 
 interface RideRequest {
   id: string;
+  seats_count?: number;
   status: string;
   pickup_lat: number;
   pickup_lng: number;
@@ -77,6 +78,7 @@ const TrackRide: React.FC = () => {
       .select(`
         id,
         status,
+        seats_count,
         pickup_lat,
         pickup_lng,
         pickup_address,
@@ -462,6 +464,7 @@ const TrackRide: React.FC = () => {
 
             {/* Route Info */}
             <div className="mt-6 pt-6 border-t border-border space-y-3">
+              <p className="text-sm font-medium text-primary">Počet rezervovaných miest: {rideRequest.seats_count ?? 1}</p>
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4 text-primary" />

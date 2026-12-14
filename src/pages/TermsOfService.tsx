@@ -354,7 +354,9 @@ const TermsOfService = () => {
                 <strong className="text-foreground">6.2. Rezervačný poplatok.</strong> Za sprostredkovanie si TakeMe
                 účtuje jednorazový rezervačný poplatok, ktorý spolujazdec hradí online pri rezervácii. Poplatok je{" "}
                 <strong className="text-foreground">15 % z ceny jazdy</strong> za úsek, ktorý spolujazdec reálne
-                prejde, vždy však <strong className="text-foreground">minimálne 1 €</strong>.
+                prejde, vždy však <strong className="text-foreground">minimálne 1 € za každé rezervované miesto</strong>.
+                Pri rezervácii viacerých miest sa poplatok vypočíta za každé miesto zvlášť a sčíta.
+                Bezplatná rezervácia odpustí poplatok iba za jedno miesto, nie za celú skupinu.
               </p>
               <p>
                 Presná výška poplatku je spolujazdcovi zobrazená pred potvrdením rezervácie. Prevádzkovateľ môže

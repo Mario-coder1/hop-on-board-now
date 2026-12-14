@@ -1,6 +1,7 @@
 // Shared helper for proportional ride pricing based on actual segment length
 // vs the driver's total route. Kept in sync with the edge function logic.
 
+import { groupBookingTotals } from '../../supabase/functions/_shared/groupBooking';
 export type LngLat = [number, number];
 
 const EARTH_M = 6371000;
@@ -97,6 +98,8 @@ export function computeRidePrice(args: {
   pickup: LngLat;
   dropoff?: LngLat | null;
   routePolyline?: string | null;
+  seatsCount?: number;
+  freeSeat?: boolean;
 }): PriceBreakdown {
   const { pricePerSeat, origin, destination, pickup, dropoff, routePolyline } = args;
   const route = parseRoute(routePolyline);
@@ -124,9 +127,9 @@ export function computeRidePrice(args: {
   const segmentKm = segmentM / 1000;
   const ratio = totalM > 0 ? Math.min(1, Math.max(0, segmentM / totalM)) : 1;
   const rawCash = proportional ? pricePerSeat * ratio : pricePerSeat;
-  const cashToDriver = Math.round(rawCash * 100) / 100;
+  const unitCash = Math.round(rawCash * 100) / 100;
   // Rezervačný poplatok = 15 % z ceny jazdy (úseku), minimálne 1 €.
-  const bookingFee = Math.max(1, Math.round(cashToDriver * 0.15 * 100) / 100);
+  const { cashToDriver, bookingFee } = groupBookingTotals(unitCash, args.seatsCount ?? 1, args.freeSeat ?? false);
 
   return {
     cashToDriver,

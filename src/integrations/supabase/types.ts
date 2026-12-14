@@ -1232,6 +1232,7 @@ export type Database = {
           dropoff_address: string | null
           dropoff_lat: number | null
           dropoff_lng: number | null
+          free_credit_used: boolean
           id: string
           message: string | null
           paid_at: string | null
@@ -1250,6 +1251,7 @@ export type Database = {
           price_per_seat_snapshot: number | null
           refunded_at: string | null
           ride_id: string
+          seats_count: number
           segment_end_m: number | null
           segment_start_m: number | null
           status: Database["public"]["Enums"]["request_status"] | null
@@ -1273,6 +1275,7 @@ export type Database = {
           dropoff_address?: string | null
           dropoff_lat?: number | null
           dropoff_lng?: number | null
+          free_credit_used?: boolean
           id?: string
           message?: string | null
           paid_at?: string | null
@@ -1291,6 +1294,7 @@ export type Database = {
           price_per_seat_snapshot?: number | null
           refunded_at?: string | null
           ride_id: string
+          seats_count?: number
           segment_end_m?: number | null
           segment_start_m?: number | null
           status?: Database["public"]["Enums"]["request_status"] | null
@@ -1313,6 +1317,7 @@ export type Database = {
           dropoff_address?: string | null
           dropoff_lat?: number | null
           dropoff_lng?: number | null
+          free_credit_used?: boolean
           id?: string
           message?: string | null
           paid_at?: string | null
@@ -1331,6 +1336,7 @@ export type Database = {
           price_per_seat_snapshot?: number | null
           refunded_at?: string | null
           ride_id?: string
+          seats_count?: number
           segment_end_m?: number | null
           segment_start_m?: number | null
           status?: Database["public"]["Enums"]["request_status"] | null
@@ -2234,6 +2240,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      book_company_group_ride: {
+        Args: {
+          _dropoff_address: string
+          _dropoff_lat: number
+          _dropoff_lng: number
+          _message: string
+          _pickup_address: string
+          _pickup_lat: number
+          _pickup_lng: number
+          _ride_id: string
+          _seats_count: number
+        }
+        Returns: string
+      }
       book_company_ride: {
         Args: {
           _dropoff_address: string
@@ -2335,6 +2355,10 @@ export type Database = {
       hr_set_member_active: {
         Args: { _active: boolean; _member_id: string }
         Returns: Json
+      }
+      insert_paid_group_booking: {
+        Args: { _booking: Json; _use_free_credit?: boolean }
+        Returns: string
       }
       is_company_hr: { Args: { _company_id: string }; Returns: boolean }
       is_company_member: { Args: { _company_id: string }; Returns: boolean }

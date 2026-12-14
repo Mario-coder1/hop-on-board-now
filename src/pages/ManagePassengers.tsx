@@ -34,6 +34,7 @@ import {
 
 interface AcceptedPassenger {
   id: string;
+  seats_count?: number;
   passenger_id?: string;
   status: string;
   pickup_address: string;
@@ -142,7 +143,7 @@ const ManagePassengers = () => {
       .from('ride_requests')
       .select(`
         id, passenger_id, status, pickup_address, pickup_lat, pickup_lng, dropoff_address, dropoff_lat, dropoff_lng, message,
-        pin_verified_at, driver_confirmed_at, passenger_confirmed_at, price_per_seat_snapshot,
+        pin_verified_at, driver_confirmed_at, passenger_confirmed_at, price_per_seat_snapshot, seats_count,
         passenger:profiles!ride_requests_passenger_id_fkey(id, full_name, phone, avatar_url, rating, total_rides)
       `)
       .eq('ride_id', rideId)
@@ -317,7 +318,7 @@ const ManagePassengers = () => {
       toast({
         title: '🏁 Jazda ukončená',
         description: notPickedUp.length > 0
-          ? `${verified.length} pasažierov dokončených. ${notPickedUp.length} bez overeného PIN — platba im bola vrátená.`
+          ? `${verified.reduce((n, p) => n + (p.seats_count ?? 1), 0)} pasažierov dokončených. ${notPickedUp.reduce((n, p) => n + (p.seats_count ?? 1), 0)} bez overeného PIN — platba im bola vrátená.`
           : 'Všetci pasažieri boli upozornení.',
       });
       navigate('/driver');
@@ -343,7 +344,7 @@ const ManagePassengers = () => {
   });
 
   const pendingCount = passengers.filter(p => p.status === 'pending').length;
-  const totalCount = passengers.length;
+  const totalCount = passengers.reduce((n, p) => n + (p.seats_count ?? 1), 0);
 
   // ORIENTATION helpers
   const distKm = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
@@ -363,8 +364,8 @@ const ManagePassengers = () => {
 
   // Progress: pickups done = accepted -> picked_up counts; dropoffs done implicit
   const acceptedList = passengers.filter(p => ['accepted', 'driver_arrived', 'picked_up'].includes(p.status));
-  const pickedUpCount = passengers.filter(p => p.status === 'picked_up').length;
-  const toPickupCount = passengers.filter(p => ['accepted', 'driver_arrived'].includes(p.status)).length;
+  const pickedUpCount = passengers.filter(p => p.status === 'picked_up').reduce((n, p) => n + (p.seats_count ?? 1), 0);
+  const toPickupCount = passengers.filter(p => ['accepted', 'driver_arrived'].includes(p.status)).reduce((n, p) => n + (p.seats_count ?? 1), 0);
 
   // "Next" passenger = nearest actionable one (pickup phase preferred, then dropoff)
   const nextPassenger = useMemo(() => {
@@ -472,7 +473,7 @@ const ManagePassengers = () => {
         </div>
         {acceptedList.length > 0 && (
           <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground shrink-0">
-            <span className="tabular-nums">{pickedUpCount}/{acceptedList.length}</span>
+            <span className="tabular-nums">{pickedUpCount}/{acceptedList.reduce((n, p) => n + (p.seats_count ?? 1), 0)}</span>
             <span className="uppercase tracking-wider">v aute</span>
             <span>·</span>
             <span className="tabular-nums">{toPickupCount}</span>
@@ -506,6 +507,7 @@ const ManagePassengers = () => {
                 if (!pps) return null;
                 return computeRidePrice({
                   pricePerSeat: pps,
+                  seatsCount: p.seats_count ?? 1,
                   origin: [Number(ride.origin_lng), Number(ride.origin_lat)],
                   destination: [Number(ride.destination_lng), Number(ride.destination_lat)],
                   pickup: [Number(p.pickup_lng), Number(p.pickup_lat)],
@@ -654,6 +656,7 @@ const PassengerCard = ({ cashToDriver,
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <h3 className="font-semibold text-sm truncate">{p.passenger.full_name}</h3>
+            <span className="text-xs font-medium text-primary">{p.seats_count ?? 1} miest</span>
             <RideBadge totalRides={p.passenger.total_rides} size="xs" />
           </div>
           <Badge className={`mt-1 text-[10px] px-1.5 py-0 ${statusColor}`}>{statusLabel(p.status)}</Badge>

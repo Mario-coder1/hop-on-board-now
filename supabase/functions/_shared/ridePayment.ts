@@ -2,6 +2,7 @@
 // Used by payments-webhook and by admin manual reprocessing.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createStripeClient } from './stripe.ts';
+import { bookingSeatCount } from './groupBooking.ts';
 
 export function serviceClient() {
   return createClient(
@@ -39,9 +40,12 @@ export async function processCheckoutSession(session: any): Promise<"created" | 
   if (existing) return "duplicate";
 
   const amountPaid = (session.amount_total ?? 0) / 100;
+  const seatsCount = bookingSeatCount(meta.seats_count === undefined ? 1 : meta.seats_count);
+  const freeSeat = meta.free_seat === '1';
   const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
 
-  const { error } = await supabase.from("ride_requests").insert({
+  const { error } = await supabase.rpc('insert_paid_group_booking', { _use_free_credit: freeSeat, _booking: {
+    seats_count: seatsCount,
     ride_id: meta.ride_id,
     passenger_id: meta.passenger_profile_id,
     pickup_address: meta.pickup_address,
@@ -61,10 +65,10 @@ export async function processCheckoutSession(session: any): Promise<"created" | 
     paid_at: new Date().toISOString(),
     // Pri blokácii (capture_method manual) je session.payment_status "unpaid".
     payment_captured_at: session.payment_status === "paid" ? new Date().toISOString() : null,
-  });
+  } });
 
   if (error) {
-    if ((error.message.includes('Vodič podľa poslednej uloženej polohy') || error.message.includes('Na zvolenom úseku')) && pi) {
+    if ((error.message.includes('Vodič podľa poslednej uloženej polohy') || error.message.includes('Na zvolenom úseku') || error.message.includes('Bezplatné miesto už nie je dostupné')) && pi) {
       const stripe = createStripeClient(session.livemode ? 'live' : 'sandbox');
       const intent = await stripe.paymentIntents.retrieve(pi);
       if (intent.status === 'requires_capture') {

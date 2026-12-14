@@ -72,7 +72,7 @@ var list_my_trips_default = defineTool2({
     if (!profile) {
       return { content: [{ type: "text", text: "Profil sa nena\u0161iel." }], isError: true };
     }
-    let q = sb.from("ride_requests").select("id, ride_id, status, pickup_address, dropoff_address, amount_paid, payment_status, created_at").eq("passenger_id", profile.id).order("created_at", { ascending: false }).limit(limit ?? 20);
+    let q = sb.from("ride_requests").select("id, ride_id, status, seats_count, pickup_address, dropoff_address, amount_paid, payment_status, created_at").eq("passenger_id", profile.id).order("created_at", { ascending: false }).limit(limit ?? 20);
     if (status && status !== "all") q = q.eq("status", status);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

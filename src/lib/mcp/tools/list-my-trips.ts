@@ -37,7 +37,7 @@ export default defineTool({
     }
     let q = sb
       .from("ride_requests")
-      .select("id, ride_id, status, pickup_address, dropoff_address, amount_paid, payment_status, created_at")
+      .select("id, ride_id, status, seats_count, pickup_address, dropoff_address, amount_paid, payment_status, created_at")
       .eq("passenger_id", profile.id)
       .order("created_at", { ascending: false })
       .limit(limit ?? 20);

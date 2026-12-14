@@ -41,6 +41,7 @@ import ShareRideButton from '@/components/ShareRideButton';
 import DriverLastKnownLocation from '@/components/DriverLastKnownLocation';
 import { useSegmentSeats } from '@/hooks/useSegmentSeats';
 import { usePickupPassed } from '@/hooks/usePickupPassed';
+import BookingSeatSelector from '@/components/BookingSeatSelector';
 
 import { CancellationDialog } from '@/components/CancellationDialog';
 import { RidePaymentCheckout } from '@/components/RidePaymentCheckout';
@@ -121,6 +122,7 @@ interface RideDetailData {
 
 interface AcceptedPassenger {
   id: string;
+  seats_count: number;
   pickup_address: string;
   pickup_lat: number;
   pickup_lng: number;
@@ -147,6 +149,8 @@ const RideDetail = () => {
   const [requesting, setRequesting] = useState(false);
   const [message, setMessage] = useState('');
   const [luggageCount, setLuggageCount] = useState(1);
+  const [seatsCount, setSeatsCount] = useState(1);
+  const [requestedSeats, setRequestedSeats] = useState(1);
 
   const [hasRequested, setHasRequested] = useState(false);
   const [requestStatus, setRequestStatus] = useState<RequestStatus>(null);
@@ -234,7 +238,7 @@ const RideDetail = () => {
 
   // Proportional price preview based on selected pickup/dropoff
   const priceEstimate = useMemo(() => {
-    if (!ride || !pickup.lat) return null;
+    if (!ride || !pickup.lat || !Number.isSafeInteger(seatsCount) || seatsCount < 1) return null;
     return computeRidePrice({
       pricePerSeat: Number(ride.price_per_seat),
       origin: [ride.origin_lng, ride.origin_lat],
@@ -242,8 +246,10 @@ const RideDetail = () => {
       pickup: [pickup.lng, pickup.lat],
       dropoff: dropoff.lat ? [dropoff.lng, dropoff.lat] : null,
       routePolyline: ride.route_polyline,
+      seatsCount,
+      freeSeat: freeCredits > 0 && !benefit?.member,
     });
-  }, [ride, pickup, dropoff]);
+  }, [ride, pickup, dropoff, seatsCount, freeCredits, benefit?.member]);
 
   const { seats: segmentSeats, loading: segmentLoading } = useSegmentSeats(ride?.id, pickup, dropoff, ride?.available_seats);
   const bookingSeats = segmentSeats ?? 0;
@@ -433,7 +439,7 @@ const RideDetail = () => {
     // Zrušené / odmietnuté / dokončené žiadosti neblokujú nové pripojenie
     const { data } = await supabase
       .from('ride_requests')
-      .select('id, status, created_at')
+      .select('id, status, created_at, seats_count')
       .eq('ride_id', id)
       .eq('passenger_id', profile.id)
       .in('status', ['pending', 'accepted', 'driver_arrived', 'picked_up'])
@@ -444,6 +450,7 @@ const RideDetail = () => {
     setHasRequested(!!data);
     setRequestStatus((data?.status as RequestStatus) ?? null);
     setRequestId((data?.id as string) ?? null);
+    setRequestedSeats(data?.seats_count ?? 1);
   };
 
   const handleCancelRequest = async (reason: string) => {
@@ -507,6 +514,7 @@ const RideDetail = () => {
         `
           id,
           status,
+          seats_count,
           pickup_address,
           pickup_lat,
           pickup_lng,
@@ -586,8 +594,8 @@ const RideDetail = () => {
       toast({ title: 'Chyba', description: 'Vyberte miesto nastúpenia.', variant: 'destructive' });
       return;
     }
-    if (bookingSeats <= 0 || segmentLoading) {
-      toast({ title: 'Plné', description: 'Táto jazda už nemá voľné miesta.', variant: 'destructive' });
+    if (!Number.isSafeInteger(seatsCount) || seatsCount < 1 || bookingSeats < seatsCount || segmentLoading) {
+      toast({ title: 'Nedostatok miest', description: 'Vyberte platný počet cestujúcich podľa voľných miest na vašom úseku.', variant: 'destructive' });
       return;
     }
     if (!routeCheck.pickupOk) {
@@ -616,7 +624,24 @@ const RideDetail = () => {
         : 'Nepodarilo sa overiť miesto nastúpenia. Skúste to znova.', variant: 'destructive' });
       return;
     }
-    if (!benefit?.member && freeCredits > 0) {
+    if (benefit?.member) {
+      setRequesting(true);
+      try {
+        const { error } = await supabase.rpc('book_company_group_ride', {
+          _ride_id: ride.id, _pickup_address: pickup.address, _pickup_lat: pickup.lat, _pickup_lng: pickup.lng,
+          _dropoff_address: dropoff.address || '', _dropoff_lat: dropoff.lat || null, _dropoff_lng: dropoff.lng || null,
+          _message: bookingMessage || null, _seats_count: seatsCount,
+        });
+        if (error) throw error;
+        await loadBenefit();
+        await checkExistingRequest();
+        toast({ title: 'Žiadosť odoslaná', description: `${seatsCount} miest. Jazdu hradí ${benefit.company_name}. Vodič schváli vašu žiadosť.` });
+      } catch (e: any) {
+        toast({ title: 'Chyba', description: e.message || 'Nepodarilo sa odoslať žiadosť.', variant: 'destructive' });
+      } finally { setRequesting(false); }
+      return;
+    }
+    if (!benefit?.member && freeCredits > 0 && seatsCount === 1) {
       setRequesting(true);
       try {
         const { error } = await supabase.rpc('book_free_ride', {
@@ -644,6 +669,7 @@ const RideDetail = () => {
       const { data: inserted, error } = await supabase.from('ride_requests').insert({
         ride_id: ride.id,
         passenger_id: profile.id,
+        seats_count: seatsCount,
         pickup_address: pickup.address,
         pickup_lat: pickup.lat,
         pickup_lng: pickup.lng,
@@ -657,24 +683,10 @@ const RideDetail = () => {
       }).select('id').single();
       if (error) throw error;
 
-      // Firemný benefit: ak je cestujúci zamestnanec firmy, jazdu hradí zamestnávateľ
-      let companyCovered = false;
-      if (benefit?.member && inserted?.id) {
-        const { data: claim } = await supabase.rpc('claim_company_ride', {
-          _ride_request_id: inserted.id,
-          _cash_to_driver: Number(priceEstimate?.cashToDriver ?? 0),
-          _booking_fee: Number(priceEstimate?.bookingFee ?? 0),
-          _segment_km: priceEstimate?.segmentKm ?? null,
-        });
-        companyCovered = !!(claim as any)?.success;
-        await loadBenefit();
-      }
-
+      await checkExistingRequest();
       toast({
         title: 'Žiadosť odoslaná',
-        description: companyCovered
-          ? `Jazdu hradí ${benefit?.company_name}. Vodič dostane upozornenie a schváli tvoju žiadosť.`
-          : 'Vodič dostane upozornenie a schváli tvoju žiadosť.',
+        description: `${seatsCount} miest. Vodič dostane upozornenie a schváli tvoju žiadosť.`,
       });
     } catch (e: any) {
       toast({ title: 'Chyba', description: e.message || 'Nepodarilo sa odoslať žiadosť.', variant: 'destructive' });
@@ -1025,7 +1037,7 @@ const RideDetail = () => {
                     <h2 className="font-display font-semibold">Pasažieri</h2>
                     <div className="flex items-center gap-1.5 text-sm font-medium bg-muted px-3 py-1.5 rounded-full">
                       <Users className="w-4 h-4 text-muted-foreground" />
-                      <span>{acceptedPassengers.length} / {ride.available_seats + acceptedPassengers.length}</span>
+                      <span>{acceptedPassengers.reduce((n, p) => n + (p.seats_count ?? 1), 0)} cestujúcich · kapacita {ride.total_seats ?? ride.available_seats}</span>
                     </div>
                   </div>
 
@@ -1046,6 +1058,7 @@ const RideDetail = () => {
                           <Users className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
                           <div className="min-w-0">
                             <p className="text-sm font-medium truncate">{p.passenger?.full_name ?? 'Pasažier'}</p>
+                            <p className="text-xs font-medium text-primary">Počet miest: {p.seats_count ?? 1}</p>
                             <p className="text-xs text-muted-foreground truncate">{p.pickup_address}</p>
                           </div>
                         </div>
@@ -1111,6 +1124,7 @@ const RideDetail = () => {
                         <MessageCircle className="w-6 h-6 text-green-600" />
                       </div>
                       <p className="font-medium text-green-600">{requestStatusLabel?.title ?? 'Žiadosť odoslaná'}</p>
+                      <p className="mt-1 text-sm font-medium">Počet rezervovaných miest: {requestedSeats}</p>
                       <p className="text-sm text-muted-foreground mb-4">{requestStatusLabel?.desc ?? 'Čakajte na odpoveď vodiča'}</p>
                       {(requestStatus === 'pending' || requestStatus === 'accepted' || requestStatus === 'driver_arrived') && (
                         <Button
@@ -1124,6 +1138,8 @@ const RideDetail = () => {
                     </div>
                   ) : (
                     <>
+                      <BookingSeatSelector count={seatsCount} onChange={setSeatsCount} available={bookingSeats} loading={segmentLoading} />
+                      <p className="mb-4 text-xs text-muted-foreground">Poplatok TakeMe: 15 % z cestovného za každé miesto, minimálne 1 € za miesto. Bezplatná rezervácia odpustí poplatok iba za jedno miesto.</p>
                       <div className="mb-4">
                         <Label className="text-primary font-semibold">Kde vás má vodič vyzdvihnúť?</Label>
                         <p className="text-xs text-muted-foreground mb-2">
@@ -1211,7 +1227,7 @@ const RideDetail = () => {
                             </>
                           )}
                           <div className="flex justify-between items-baseline mt-1">
-                            <span className="text-muted-foreground">V hotovosti vodičovi</span>
+                            <span className="text-muted-foreground">V hotovosti vodičovi · {seatsCount} miest</span>
                             <span className="tabular-nums">{priceEstimate.cashToDriver.toFixed(2)} €</span>
                           </div>
                           {benefit?.member && (
@@ -1223,14 +1239,14 @@ const RideDetail = () => {
                           )}
                           {!benefit?.member && freeCredits > 0 && (
                             <div className="mt-2 rounded-xl bg-primary/10 border border-primary/20 p-3 text-xs">
-                              🎁 Táto rezervácia je zdarma — rezervačný poplatok neplatíš. Ďalšie rezervácie sú už spoplatnené.
+                              🎁 Poplatok za jedno miesto je zdarma.{seatsCount > 1 ? ` Za ostatných ${seatsCount - 1} miest zaplatíš ${priceEstimate.bookingFee.toFixed(2)} € online.` : ' Rezervačný poplatok neplatíš.'}
                             </div>
                           )}
-                          {isPaymentsEnabled() && !(freeCredits > 0 && !benefit?.member) && (
+                          {isPaymentsEnabled() && !benefit?.member && priceEstimate.bookingFee > 0 && (
                             <>
                               <div className="flex justify-between items-baseline mt-1">
                                 <span className="text-muted-foreground">
-                                  Rezervačný poplatok ({priceEstimate.segmentKm.toFixed(0)} km)
+                                  Poplatok TakeMe za {seatsCount - (freeCredits > 0 ? 1 : 0)} miest
                                 </span>
                                 <span className="tabular-nums">{priceEstimate.bookingFee.toFixed(2)} €</span>
                               </div>
@@ -1257,7 +1273,7 @@ const RideDetail = () => {
                                 Cena sa odvíja od miesta výstupenia. Vyberte kde chcete vystúpiť, aby sa zobrazila presná suma.
                               </p>
                               <p className="text-xs text-muted-foreground mt-1">
-                                Ak pôjdete celú trasu až do cieľa, vodičovi zaplatíte v hotovosti <span className="font-medium text-foreground">{Number(ride.price_per_seat).toFixed(2)} €</span>.
+                                Ak pôjdete celú trasu až do cieľa, za {seatsCount} miest vodičovi zaplatíte v hotovosti <span className="font-medium text-foreground">{(Number(ride.price_per_seat) * seatsCount).toFixed(2)} €</span>.
                               </p>
 
                             </div>
@@ -1293,7 +1309,7 @@ const RideDetail = () => {
                         disabled={
                           requesting ||
                           pickupProgress.passed || pickupProgress.checking || pickupProgress.failed ||
-                          bookingSeats <= 0 || segmentLoading ||
+                          !Number.isSafeInteger(seatsCount) || seatsCount < 1 || bookingSeats < seatsCount || segmentLoading ||
                           luggageTooMany ||
                           !pickup.lat ||
                           !routeCheck.pickupOk ||
@@ -1302,7 +1318,8 @@ const RideDetail = () => {
                       >
                         {requesting
                           ? 'Odosielanie...'
-                          : freeCredits > 0 && !benefit?.member ? 'Rezervovať zdarma'
+                          : benefit?.member ? 'Rezervovať cez firmu'
+                          : freeCredits > 0 && !benefit?.member && seatsCount === 1 ? 'Rezervovať zdarma'
                           : pickup.lat && (dropoff.lat || (Number(pickup.lat) === Number(ride.origin_lat) && Number(pickup.lng) === Number(ride.origin_lng)))
                             ? `Rezervovať za ${priceEstimate?.bookingFee?.toFixed(2)} €`
                             : 'Rezervovať'}
@@ -1340,7 +1357,10 @@ const RideDetail = () => {
           </DialogHeader>
           {showCheckout && ride && (
             <RidePaymentCheckout
+              key={`${ride.id}-${seatsCount}-${freeCredits > 0}`}
               rideId={ride.id}
+              seatsCount={seatsCount}
+              useFreeCredit={freeCredits > 0 && !benefit?.member}
               pickup={pickup}
               dropoff={dropoff}
               message={bookingMessage}

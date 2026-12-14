@@ -30,6 +30,7 @@ interface Ride {
 
 interface RideRequest {
   id: string;
+  seats_count?: number;
   status: string;
   pickup_address: string;
   pickup_lat: number;
@@ -253,6 +254,7 @@ const DriverDashboard: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm tracking-tight truncate">{request.passenger?.full_name}</p>
+                      <p className="text-xs font-medium text-primary">Počet miest: {request.seats_count ?? 1}</p>
                       <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1.5 mt-0.5">
                         <span className="tabular-nums">{request.passenger?.rating?.toFixed(1)}★</span>
                         <span>·</span>

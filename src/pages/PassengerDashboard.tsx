@@ -23,6 +23,7 @@ import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } 
 
 interface ActiveRequest {
   id: string;
+  seats_count?: number;
   ride_id: string;
   status: string;
   pin_code: string | null;
@@ -90,7 +91,7 @@ const PassengerDashboard: React.FC = () => {
     if (!profile) return;
     const { data } = await supabase
       .from('ride_requests')
-      .select('id, ride_id, status, pin_code, pin_used, pin_verified_at, ride:rides!ride_requests_ride_id_fkey(origin_address, destination_address)')
+      .select('id, ride_id, status, seats_count, pin_code, pin_used, pin_verified_at, ride:rides!ride_requests_ride_id_fkey(origin_address, destination_address)')
       .eq('passenger_id', profile.id)
       .in('status', ['accepted', 'driver_arrived'])
       .order('created_at', { ascending: false })
@@ -223,7 +224,7 @@ const PassengerDashboard: React.FC = () => {
                   </p>
                   {activeRequest.ride && (
                     <p className="text-[11px] text-primary-foreground/80 mt-2 truncate">
-                      {activeRequest.ride.origin_address} → {activeRequest.ride.destination_address}
+                      {activeRequest.ride.origin_address} → {activeRequest.ride.destination_address} · {activeRequest.seats_count ?? 1} miest
                     </p>
                   )}
                 </div>
