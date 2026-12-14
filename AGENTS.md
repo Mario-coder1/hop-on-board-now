@@ -29,3 +29,4 @@
 - Group bookings persist immutable ride_requests.seats_count; capacity sums seats per original-route segment, never request rows. One request/PIN covers the party's shared pickup/dropoff.
 - Group cash totals multiply rounded unit fare; TakeMe fee is 15% with a €1 minimum per seat. One free credit waives one seat fee, redeemed atomically with a verified paid booking and returned once on pre-boarding rejection/cancellation.
 - Use the shared runtime-neutral groupBooking helper for web and checkout quantities/totals, and the atomic company group RPC for company bookings; never use a post-insert company claim.
+- Passenger live maps share useLiveRideLocations and currentRideRoute: broadcast plus filtered database recovery for positions, live road geometry first, and stale GPS always labelled as last known rather than current.

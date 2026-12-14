@@ -97,6 +97,9 @@
 - [x] 12 cielených testov prešlo, mapa aj simulované uloženie overené na počítači a telefóne bez pretečenia; zostavenie bez chýb.
 - [ ] Uloženie počas skutočnej jazdy a živé zobrazenie u cestujúceho: účet nemá aktívnu jazdu; simulované overenie nie je náhradou tohto testu.
 
+# Živá mapa prebiehajúcich jázd
+- [ ] Na hlavnej obrazovke cestujúceho zobraziť prebiehajúce jazdy, aktuálnu cestnú trasu, čerstvú polohu vodiča a čas poslednej aktualizácie; zdielať živé polohy aj s mapou vyhľadávania. Overiť zmenu trasy, starú polohu, telefón aj počítač.
+
 # Rezervácia viacerých miest
 - [x] Výber počtu osôb, uloženie a serverová kontrola kapacity všetkých miest. Integračná skúška prijala skupinu, odmietla preplnenie, zakázala zmenu počtu a overila vrátenie miest aj nadväzujúce úseky; všetky skúšobné údaje boli vrátené späť.
 - [x] Cena a poplatok za každé miesto; zdarma iba jedno miesto, aj pri skupinovej platbe. Kredit sa uplatní spolu s overenou platbou a vráti iba raz pri zrušení pred nástupom; firemné jazdy používajú spoločné potvrdenie a limity.

@@ -25,6 +25,8 @@ import { useSearchSegmentSeats } from '@/hooks/useSearchSegmentSeats';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
+import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
+import { currentRideRoute } from '@/lib/liveRideMap';
 import {
   parseRoutePolyline,
   isPointNearRoute,
@@ -134,7 +136,6 @@ const SearchRides = () => {
     );
   };
 
-  const [liveLocations, setLiveLocations] = useState<Record<string, { lat: number; lng: number; updated_at?: string }>>({});
 
   useEffect(() => {
     fetchRides();
@@ -169,57 +170,8 @@ const SearchRides = () => {
     setLoading(false);
   };
 
-  // Live driver tracking for in_progress rides
-  const liveDriverIds = useMemo(
-    () => rides
-      .filter(r => r.status === 'active' || r.status === 'in_progress')
-      .map(r => r.driver_id),
-    [rides]
-  );
-
-  useEffect(() => {
-    if (liveDriverIds.length === 0) {
-      setLiveLocations({});
-      return;
-    }
-
-    let cancelled = false;
-    const loadLocations = async () => {
-      const { data } = await supabase
-        .from('user_locations')
-        .select('profile_id, lat, lng, updated_at')
-        .in('profile_id', liveDriverIds);
-      if (cancelled || !data) return;
-      const map: Record<string, { lat: number; lng: number; updated_at?: string }> = {};
-      data.forEach((row: any) => {
-        map[row.profile_id] = { lat: Number(row.lat), lng: Number(row.lng), updated_at: row.updated_at };
-      });
-      setLiveLocations(map);
-    };
-    loadLocations();
-
-    const channel = supabase
-      .channel('search-rides-live-drivers')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'user_locations' },
-        (payload: any) => {
-          const row = payload.new || payload.old;
-          if (!row) return;
-          if (!liveDriverIds.includes(row.profile_id)) return;
-          setLiveLocations(prev => ({
-            ...prev,
-            [row.profile_id]: { lat: Number(row.lat), lng: Number(row.lng), updated_at: row.updated_at },
-          }));
-        }
-      )
-      .subscribe();
-
-    return () => {
-      cancelled = true;
-      supabase.removeChannel(channel);
-    };
-  }, [liveDriverIds.join(',')]);
+  // Broadcast provides immediate movement; filtered database updates recover missed messages.
+  const liveLocations = useLiveRideLocations(rides, true);
 
   // Reverse-geocode each live driver's position into a town name (cached by ~1 km grid)
   const [livePlaceNames, setLivePlaceNames] = useState<Record<string, string>>({});
@@ -931,7 +883,7 @@ const SearchRides = () => {
             {/* Map - hidden on mobile, shown on lg */}
             <div className="hidden lg:block lg:sticky lg:top-24">
               <div className="relative">
-                <Map markers={markers} onMarkerClick={handleMarkerClick} route={selectedMapRide ? (parseRoutePolyline(selectedMapRide.live_route_polyline ?? null) ?? parseRoutePolyline(selectedMapRide.route_polyline) ?? undefined) : undefined} className="h-[600px]" />
+                <Map markers={markers} onMarkerClick={handleMarkerClick} route={selectedMapRide ? currentRideRoute(selectedMapRide) ?? undefined : undefined} className="h-[600px]" />
 
                 <AnimatePresence>
                   {selectedMapRide && (

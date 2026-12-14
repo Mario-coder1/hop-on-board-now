@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Users, Star, ArrowRight, Radio, KeyRound, ChevronRight, QrCode, X } from 'lucide-react';
+import { Search, Users, Star, ArrowRight, Radio, KeyRound, ChevronRight, QrCode, X, Clock3, Route as RouteIcon } from 'lucide-react';
 import PinQrDialog from '@/components/PinQrDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,6 +20,8 @@ import DriverSpokenLanguages from '@/components/DriverSpokenLanguages';
 import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
+import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
+import { currentRideRoute, isCurrentLocation, locationAgeLabel } from '@/lib/liveRideMap';
 
 interface ActiveRequest {
   id: string;
@@ -41,6 +43,7 @@ interface Ride {
   available_seats: number;
   full_route_seats?: number | null;
   live_route_polyline?: string | null;
+  route_polyline?: string | null;
   route_change_history?: unknown;
   ride_stops?: { address: string; lat: number; lng: number; stop_order: number }[];
   price_per_seat: number;
@@ -68,8 +71,9 @@ const PassengerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchReady, setSearchReady] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
-  const [liveLocations, setLiveLocations] = useState<Record<string, { lat: number; lng: number }>>({});
   const [selectedMapRideId, setSelectedMapRideId] = useState<string | null>(null);
+  const [mapSelectionDismissed, setMapSelectionDismissed] = useState(false);
+  const [nowTick, setNowTick] = useState(Date.now());
 
   const [activeRequest, setActiveRequest] = useState<ActiveRequest | null>(null);
 
@@ -125,42 +129,22 @@ const PassengerDashboard: React.FC = () => {
 
   useSearchMetrics('passenger', JSON.stringify([searchFrom, searchTo]), Boolean(searchFrom.trim() || searchTo.trim()), searchReady && !loading && !segmentSearch.loading, filteredRides.length);
 
-  // Live driver tracking
-  const liveDriverIds = useMemo(
-    () => Array.from(new Set(rides.map(r => r.driver_id).filter(Boolean))),
-    [rides]
+  const liveRides = useMemo(
+    () => filteredRides.filter(ride => ride.status === 'in_progress'),
+    [filteredRides]
   );
+  const liveLocations = useLiveRideLocations(liveRides);
 
   useEffect(() => {
-    if (liveDriverIds.length === 0) { setLiveLocations({}); return; }
-    let cancelled = false;
-    const load = async () => {
-      const { data } = await supabase
-        .from('user_locations')
-        .select('profile_id, lat, lng')
-        .in('profile_id', liveDriverIds);
-      if (cancelled || !data) return;
-      const map: Record<string, { lat: number; lng: number }> = {};
-      data.forEach((row: any) => { map[row.profile_id] = { lat: Number(row.lat), lng: Number(row.lng) }; });
-      setLiveLocations(map);
-    };
-    load();
-    const channel = supabase
-      .channel('passenger-dash-live-drivers')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_locations' }, (payload: any) => {
-        const row = payload.new || payload.old;
-        if (!row || !liveDriverIds.includes(row.profile_id)) return;
-        setLiveLocations(prev => ({ ...prev, [row.profile_id]: { lat: Number(row.lat), lng: Number(row.lng) } }));
-      })
-      .subscribe();
-    return () => { cancelled = true; supabase.removeChannel(channel); };
-  }, [liveDriverIds.join(',')]);
+    const timer = window.setInterval(() => setNowTick(Date.now()), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const gasStations = useGasStations();
   const mapMarkers = useMemo(() => [
-    ...filteredRides.flatMap(ride => {
+    ...liveRides.flatMap(ride => {
       const live = liveLocations[ride.driver_id];
-      if (!live) return [];
+      if (!live || !isCurrentLocation(live, nowTick)) return [];
       return [{
         id: ride.id,
         lat: live.lat,
@@ -171,14 +155,21 @@ const PassengerDashboard: React.FC = () => {
       }];
     }),
     ...gasStations,
-  ], [filteredRides, liveLocations, gasStations]);
+  ], [liveRides, liveLocations, gasStations, nowTick]);
 
-  const selectedMapRide = useMemo(
-    () => filteredRides.find(r => r.id === selectedMapRideId) || null,
-    [filteredRides, selectedMapRideId]
-  );
+  const selectedMapRide = useMemo(() => {
+    if (mapSelectionDismissed) return null;
+    return liveRides.find(ride => ride.id === selectedMapRideId) ?? liveRides[0] ?? null;
+  }, [liveRides, selectedMapRideId, mapSelectionDismissed]);
+  const selectedMapLocation = selectedMapRide ? liveLocations[selectedMapRide.driver_id] : undefined;
+  const selectedMapRoute = selectedMapRide ? currentRideRoute(selectedMapRide) : null;
+  const selectedMapCenter: [number, number] | undefined = selectedMapLocation
+    ? [selectedMapLocation.lng, selectedMapLocation.lat]
+    : selectedMapRoute?.[0];
+  const selectedLocationIsCurrent = isCurrentLocation(selectedMapLocation, nowTick);
 
   const handleMarkerClick = (id: string) => {
+    setMapSelectionDismissed(false);
     setSelectedMapRideId(prev => (prev === id ? null : id));
   };
 
@@ -304,21 +295,45 @@ const PassengerDashboard: React.FC = () => {
           className="dashboard-map-section"
         >
           <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-lg font-bold tracking-tight">Mapa jázd</h2>
-            <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">{mapMarkers.length} live</span>
+            <h2 className="text-lg font-bold tracking-tight">Jazdy naživo</h2>
+            <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">Naživo: {liveRides.length}</span>
           </div>
+          {liveRides.length > 0 && (
+            <div className="flex gap-2 overflow-x-auto pb-2 mb-3" aria-label="Vybrať prebiehajúcu jazdu">
+              {liveRides.map(ride => (
+                <button
+                  key={ride.id}
+                  type="button"
+                  aria-pressed={selectedMapRide?.id === ride.id}
+                  onClick={() => { setMapSelectionDismissed(false); setSelectedMapRideId(ride.id); }}
+                  className={`max-w-[240px] shrink-0 truncate rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${selectedMapRide?.id === ride.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-muted'}`}
+                >
+                  {ride.origin_address} → {ride.destination_address}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="dashboard-map overflow-hidden relative">
-            <Map className="h-[260px] lg:h-[460px]" markers={mapMarkers} onMarkerClick={handleMarkerClick} zoom={7} preferStatic={false} />
+            <Map
+              className="h-[340px] lg:h-[460px]"
+              center={selectedMapCenter}
+              markers={mapMarkers}
+              onMarkerClick={handleMarkerClick}
+              route={selectedMapRoute ?? undefined}
+              zoom={7}
+              preferStatic={false}
+            />
             <AnimatePresence>
               {selectedMapRide && (
                 <motion.div
+                  key={selectedMapRide.id}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12 }}
                   className="absolute left-3 right-3 bottom-3 z-10 bg-background border border-border rounded-lg p-4 shadow-glass-lg"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-full bg-muted overflow-hidden border border-border flex items-center justify-center font-semibold shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-muted overflow-hidden border border-border flex items-center justify-center font-semibold shrink-0">
                       {selectedMapRide.driver?.avatar_url ? (
                         <img src={selectedMapRide.driver.avatar_url} alt="" className="w-full h-full object-cover" />
                       ) : (selectedMapRide.driver?.full_name?.charAt(0) || '?')}
@@ -326,45 +341,57 @@ const PassengerDashboard: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-bold text-sm truncate">{selectedMapRide.driver?.full_name}</p>
-                        {selectedMapRide.status === 'in_progress' && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase bg-success/10 text-success px-1.5 py-0.5 rounded-sm">
-                            <Radio className="w-2 h-2" /> Live
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase bg-success/10 text-success px-1.5 py-0.5 rounded-sm">
+                          <Radio className="w-2 h-2" /> {selectedLocationIsCurrent ? 'Naživo' : 'Prebieha'}
+                        </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground flex items-center gap-1 mb-2">
                         <Star className="w-2.5 h-2.5 fill-foreground text-foreground" />
                         <span className="tabular-nums">{selectedMapRide.driver?.rating?.toFixed(1) || '5.0'}</span>
                         {selectedMapRide.driver?.car_model && <span className="truncate">· {selectedMapRide.driver.car_model}</span>}
                       </p>
-                       <DriverSpokenLanguages languages={selectedMapRide.driver?.spoken_languages} />
-                       <div className="text-xs space-y-1 mb-3">
+                      <DriverSpokenLanguages languages={selectedMapRide.driver?.spoken_languages} />
+                      <div className="text-xs space-y-1 my-3">
                         <div className="flex gap-2"><span className="text-muted-foreground shrink-0">Odkiaľ:</span><span className="truncate font-medium">{selectedMapRide.origin_address}</span></div>
                         <div className="flex gap-2"><span className="text-muted-foreground shrink-0">Kam:</span><span className="truncate font-medium">{selectedMapRide.destination_address}</span></div>
+                      </div>
+                      <div className="mb-3 space-y-1.5 text-[11px]">
+                        <p className={`flex items-center gap-1.5 ${selectedLocationIsCurrent ? 'text-success' : 'text-muted-foreground'}`} aria-live="polite">
+                          <Clock3 className="w-3.5 h-3.5 shrink-0" />
+                          {locationAgeLabel(selectedMapLocation, nowTick)}
+                        </p>
+                        <p className="flex items-center gap-1.5 text-muted-foreground">
+                          <RouteIcon className="w-3.5 h-3.5 shrink-0" />
+                          {selectedMapRoute ? (selectedMapRide.live_route_polyline ? 'Aktuálna trasa zmenená vodičom' : 'Aktuálna uložená trasa jazdy') : 'Uložená cestná trasa nie je dostupná'}
+                        </p>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-[11px] text-muted-foreground flex items-center gap-2">
                           <span className="tabular-nums">{formatDbDate(selectedMapRide.departure_time, 'd. MMM HH:mm', { locale: sk })}</span>
-                          <span>· <Users className="w-3 h-3 inline" /> {selectedMapRide.full_route_seats === 0 ? "Na časti trasy" : selectedMapRide.full_route_seats ?? selectedMapRide.available_seats}</span>
+                          <span>· <Users className="w-3 h-3 inline" /> {selectedMapRide.full_route_seats === 0 ? 'Na časti trasy' : selectedMapRide.full_route_seats ?? selectedMapRide.available_seats}</span>
                           <span>· {selectedMapRide.price_per_seat}€</span>
                         </div>
                         <Button size="sm" className="rounded-full h-8 text-xs" onClick={() => navigate(`/ride/${selectedMapRide.id}`)}>
-                          Pripojiť sa
+                          Detail jazdy
                         </Button>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" aria-label="Zavrieť detail jazdy" onClick={() => setSelectedMapRideId(null)} className="h-8 w-8 text-muted-foreground shrink-0">
+                    <Button variant="ghost" size="icon" aria-label="Zavrieť detail jazdy" onClick={() => { setMapSelectionDismissed(true); setSelectedMapRideId(null); }} className="h-8 w-8 text-muted-foreground shrink-0">
                       <X className="w-4 h-4" />
                     </Button>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
-            {mapMarkers.length === 0 && (
-              <div className="absolute inset-x-3 top-3 z-10 bg-background/90 backdrop-blur border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
-                Žiadni vodiči práve teraz nezdieľajú polohu. Klikni na vodiča na mape pre detail a možnosť pripojiť sa.
+            {liveRides.length === 0 ? (
+              <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
+                Momentálne neprebieha žiadna jazda. Po jej spustení tu uvidíš aktuálnu trasu a polohu vodiča.
               </div>
-            )}
+            ) : selectedMapRide && !selectedLocationIsCurrent ? (
+              <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
+                Trasa je viditeľná. Na čerstvú polohu vybraného vodiča zatiaľ čakáme.
+              </div>
+            ) : null}
           </div>
         </motion.div>
 
