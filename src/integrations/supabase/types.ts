@@ -2280,6 +2280,7 @@ export type Database = {
         }
         Returns: string
       }
+      city_from_address: { Args: { _addr: string }; Returns: string }
       claim_company_ride: {
         Args: {
           _booking_fee: number
@@ -2397,6 +2398,18 @@ export type Database = {
       offer_ride_for_wish: {
         Args: { _ride_id: string; _wish_id: string }
         Returns: undefined
+      }
+      public_route_map: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          from_city: string
+          from_lat: number
+          from_lng: number
+          rides: number
+          to_city: string
+          to_lat: number
+          to_lng: number
+        }[]
       }
       record_ride_search: {
         Args: { p_results: number; p_session: string; p_source: string }

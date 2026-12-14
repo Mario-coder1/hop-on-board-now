@@ -26,6 +26,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SEO from "@/components/SEO";
 import PhoneDemoMockup from "@/components/PhoneDemoMockup";
 import RealRideExamples from "@/components/RealRideExamples";
+import HomeRoutesMap from "@/components/HomeRoutesMap";
 import TakeMeSocialLinks from "@/components/TakeMeSocialLinks";
 
 const fadeUp = {
@@ -232,6 +233,7 @@ const Index = () => {
       </section>
 
       <main className="container mx-auto px-4 sm:px-6 pb-20 sm:pb-24 max-w-3xl">
+        <HomeRoutesMap />
         <RealRideExamples />
         {/* How it works */}
         <motion.section
