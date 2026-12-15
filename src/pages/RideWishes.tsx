@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Hand, Trash2, Car, Users } from 'lucide-react';
+import { Hand, Trash2, Users } from 'lucide-react';
+import OfferWishRide from '@/components/OfferWishRide';
 import Navigation from '@/components/Navigation';
 import SEO from '@/components/SEO';
 import { Card, CardContent } from '@/components/ui/card';
@@ -104,11 +104,7 @@ export default function RideWishes() {
                 </div>
                 {w.passenger_id === profile?.id ? (
                   <Button variant="ghost" size="icon" aria-label="Zmazať" onClick={() => remove(w.id)}><Trash2 className="w-4 h-4" /></Button>
-                ) : (
-                  <Button asChild size="sm" variant="outline" className="shrink-0">
-                    <Link to={`/create-ride?wish=${w.id}`}><Car className="w-4 h-4 mr-1" />Ponúknuť jazdu</Link>
-                  </Button>
-                )}
+                ) : profile ? <OfferWishRide wish={w} profileId={profile.id} /> : null}
               </CardContent>
             </Card>
           ))}

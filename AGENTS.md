@@ -1,4 +1,5 @@
 # Project rules
+- Wish offers select an owned joinable ride on the wish's Slovak date, prioritizing shared segmentSearch matches; use offer_ride_for_wish without changing routes or reserving seats so shorter legs never require duplicate rides.
 - Route-change history is a server-maintained JSON timestamp/action log on rides, appended only for distinct live-path changes; preserve existing ride access and never infer legacy times from updated_at. All passenger list cards share RouteChangeHistory so expansion does not navigate into the ride.
 - Ride-detail maps display the persisted original road geometry used by booking proximity; Directions is only a missing-geometry display fallback, and obsolete map requests must be cancelled to avoid displaying a different route.
 - Tutorial step selection stays local to the guide and never changes account roles or booking state; the guide links into existing ride flows.

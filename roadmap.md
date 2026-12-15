@@ -1,3 +1,6 @@
+# Ponuka existujúcej jazdy
+- [x] Pri Hľadám odvoz sa vyberá vlastná dostupná jazda v daný deň, prednostne podľa úseku; nová jazda je iba voliteľná. Štrnásť testov prešlo; počítač a telefón overili ponuku existujúceho ID so simulovanými údajmi bez novej jazdy či zmeny trasy. Skutočné upozornenie cestujúcemu nebolo odoslané.
+
 # História zmien trasy
 - [x] Skutočné časy úprav sa ukladajú automaticky a história sa zobrazuje v zoznamoch jázd. Dočasné serverové skúšky overili opakované zmeny, rovnakú trasu, návrat na pôvodnú a ochranu histórie; testy a telefón/počítač so simulovanou kartou prešli. Skutočná zmena počas jazdy a doručenie živej aktualizácie na druhé zariadenie neboli vykonané.
 
