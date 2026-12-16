@@ -10,7 +10,7 @@ const vfs =
   (pdfFonts as unknown as { vfs: Record<string, string> }).vfs;
 (pdfMake as unknown as { vfs: Record<string, string> }).vfs = vfs;
 
-const ISSUER = {
+export const ISSUER = {
   name: 'Dominko s.r.o.',
   address: 'Brehy 82, 023 13 Čierne',
   ico: '45634521',

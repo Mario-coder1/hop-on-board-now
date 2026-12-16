@@ -1,3 +1,6 @@
+# Faktúry v administrácii
+- [x] V administrácii Faktúry a daňový export: jednotlivé PDF a ZIP s CSV, potvrdené firemné údaje a DPH, stabilné upraviteľné čísla a kontrola dátumu. Prihlásená administrácia so skúšobnými platbami stiahla oba súbory; PDF vizuálne aj obsahovo overené, telefón bez pretečenia. Refundácie, iné meny a platby nad 100 € sa vynechávajú s vysvetlením; export nie je účtovná evidencia. Zverejnenie na takeme.sk čaká na používateľa.
+
 # Uzatvorenie požiadavky po nástupe
 - [x] Po overení PIN-u sa uzatvorí súvisiaca požiadavka, ostatné dni a cestujúci zostanú zachované. Serverová skúška overila nesprávny/správny/opakovaný PIN, ponuku, schválenie, dátum a vystúpenie; otvorený zoznam skúšobného cestujúceho odstránil požiadavku bez obnovenia stránky. 21 testov prešlo; dočasné jazdy a požiadavky odstránené. Skutočná jazda ani platba neboli vykonané.
 

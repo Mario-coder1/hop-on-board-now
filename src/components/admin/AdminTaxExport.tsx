@@ -1,4 +1,5 @@
 import { csvCell } from '@/lib/csvSafe';
+import AdminInvoiceGenerator from './AdminInvoiceGenerator';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -159,8 +160,9 @@ const AdminTaxExport = () => {
               <Input
                 id="tax-month"
                 type="month"
+                disabled={loading}
                 value={month}
-                onChange={(e) => setMonth(e.target.value)}
+                onChange={(e) => { setMonth(e.target.value); setRows(null); }}
                 className="w-[180px]"
               />
             </div>
@@ -178,6 +180,7 @@ const AdminTaxExport = () => {
 
       {rows && (
         <>
+          <AdminInvoiceGenerator key={month + JSON.stringify(rows)} rows={rows} month={month} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { label: 'Platby (bez plných refundov)', value: String(active.length) },

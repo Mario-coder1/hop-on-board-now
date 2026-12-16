@@ -743,7 +743,7 @@ const Admin = () => {
                 { v: 'visitors', icon: BarChart3, label: 'Návštevnosť' },
                 { v: 'payouts', icon: CreditCard, label: 'Poplatky' },
                 { v: 'payment_events', icon: CreditCard, label: 'Chyby platieb' },
-                { v: 'tax_export', icon: FileSpreadsheet, label: 'Daňový export' },
+                { v: 'tax_export', icon: FileSpreadsheet, label: 'Faktúry a daňový export' },
                 { v: 'companies', icon: Building2, label: 'Firmy' },
                 { v: 'settings', icon: Settings, label: 'Nastavenia' },
                 { v: 'gas_stations', icon: Fuel, label: 'Stanice' },
