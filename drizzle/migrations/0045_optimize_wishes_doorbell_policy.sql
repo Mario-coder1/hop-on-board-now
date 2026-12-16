@@ -1,0 +1,1 @@
+ALTER POLICY "Authenticated ride wishes doorbell" ON realtime.messages USING ((SELECT realtime.topic())='ride-wishes' AND (SELECT auth.uid()) IS NOT NULL);

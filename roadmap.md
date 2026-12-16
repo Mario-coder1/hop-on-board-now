@@ -1,3 +1,6 @@
+# Uzatvorenie požiadavky po nástupe
+- [x] Po overení PIN-u sa uzatvorí súvisiaca požiadavka, ostatné dni a cestujúci zostanú zachované. Serverová skúška overila nesprávny/správny/opakovaný PIN, ponuku, schválenie, dátum a vystúpenie; otvorený zoznam skúšobného cestujúceho odstránil požiadavku bez obnovenia stránky. 21 testov prešlo; dočasné jazdy a požiadavky odstránené. Skutočná jazda ani platba neboli vykonané.
+
 # Ponuka existujúcej jazdy
 - [x] Pri Hľadám odvoz sa vyberá vlastná dostupná jazda v daný deň, prednostne podľa úseku; nová jazda je iba voliteľná. Štrnásť testov prešlo; počítač a telefón overili ponuku existujúceho ID so simulovanými údajmi bez novej jazdy či zmeny trasy. Skutočné upozornenie cestujúcemu nebolo odoslané.
 

@@ -1,4 +1,5 @@
 # Project rules
+- Close only the boarded passenger's matching-date wishes on first verified PIN via the server trigger; link wish offers internally and use pickup/dropoff matching for direct bookings, preserving unrelated wishes and payments. Wish lists refetch on the private data-free doorbell.
 - Wish offers select an owned joinable ride on the wish's Slovak date, prioritizing shared segmentSearch matches; use offer_ride_for_wish without changing routes or reserving seats so shorter legs never require duplicate rides.
 - Route-change history is a server-maintained JSON timestamp/action log on rides, appended only for distinct live-path changes; preserve existing ride access and never infer legacy times from updated_at. All passenger list cards share RouteChangeHistory so expansion does not navigate into the ride.
 - Ride-detail maps display the persisted original road geometry used by booking proximity; Directions is only a missing-geometry display fallback, and obsolete map requests must be cancelled to avoid displaying a different route.

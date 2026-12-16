@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Hand, Trash2, Users } from 'lucide-react';
 import OfferWishRide from '@/components/OfferWishRide';
 import Navigation from '@/components/Navigation';
@@ -21,17 +22,38 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function RideWishes() {
   const { profile } = useAuth();
   const { toast } = useToast();
-  const [wishes, setWishes] = useState<Wish[]>([]);
   const [form, setForm] = useState({ origin: '', destination: '', date: today(), seats: 1, note: '' });
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    const { data } = await supabase.from('ride_wishes').select('*')
-      .eq('active', true).gte('travel_date', today()).order('travel_date').limit(100);
-    setWishes((data ?? []) as Wish[]);
-  }, []);
+  const { data: wishes = [], refetch: load } = useQuery({
+    queryKey: ['ride-wishes', profile?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ride_wishes').select('*')
+        .eq('active', true).gte('travel_date', today()).order('travel_date').limit(100);
+      if (error) throw error;
+      return (data ?? []) as Wish[];
+    },
+  });
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!profile) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let subscribed = false;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void load(); }, 150);
+    };
+    const channel = supabase.channel('ride-wishes', { config: { private: true } })
+      .on('broadcast', { event: 'changed' }, refresh)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          // Recover changes between the initial fetch and subscription, and after reconnects.
+          if (subscribed) refresh();
+          else { subscribed = true; void load(); }
+        }
+      });
+    return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
+  }, [profile?.id, load]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

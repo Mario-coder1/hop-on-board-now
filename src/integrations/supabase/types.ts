@@ -2130,6 +2130,37 @@ export type Database = {
           },
         ]
       }
+      wish_ride_offers: {
+        Row: {
+          ride_id: string
+          wish_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ride_id: string
+          wish_id: string
+        }
+        Update: {
+          ride_id?: string
+          wish_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wish_ride_offers_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wish_ride_offers_wish_id_fkey"
+            columns: ["wish_id"]
+            isOneToOne: false
+            referencedRelation: "ride_wishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_profiles: {
@@ -2493,6 +2524,10 @@ export type Database = {
       verify_ride_request_pin: {
         Args: { _pin: string; _request_id: string }
         Returns: Json
+      }
+      wish_address_matches: {
+        Args: { _address: string; _wish: string }
+        Returns: boolean
       }
     }
     Enums: {

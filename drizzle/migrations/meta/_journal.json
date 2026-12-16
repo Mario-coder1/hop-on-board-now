@@ -309,6 +309,20 @@
       "when": 1797248173607,
       "tag": "0043_public_route_map",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797413846908,
+      "tag": "0044_close_boarded_ride_wishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797413865974,
+      "tag": "0045_optimize_wishes_doorbell_policy",
+      "breakpoints": true
     }
   ]
 }
