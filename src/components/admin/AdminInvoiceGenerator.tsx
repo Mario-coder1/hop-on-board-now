@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function AdminInvoiceGenerator({ rows, month }: { rows: InvoicePayment[]; month: string }) {
   const { toast } = useToast();
-  const [issueDate, setIssueDate] = useState(slovakPaymentDate(new Date().toISOString()));
+  const [issueDates, setIssueDates] = useState<Record<string, string>>({});
   const [numbers, setNumbers] = useState<Record<string, string>>({});
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -22,8 +22,8 @@ export default function AdminInvoiceGenerator({ rows, month }: { rows: InvoicePa
     try {
       const { adminInvoicePdf, adminInvoicesZip } = await import('@/lib/adminInvoicePdf');
       const blob = payment
-        ? await adminInvoicePdf(payment, issueDate, numbers[payment.id] ?? adminInvoiceNumber(payment))
-        : await adminInvoicesZip(rows, month, issueDate, numbers);
+        ? await adminInvoicePdf(payment, issueDates[payment.id] ?? slovakPaymentDate(payment.created), numbers[payment.id] ?? adminInvoiceNumber(payment))
+        : await adminInvoicesZip(rows, month, issueDates, numbers);
       setReady({ blob, name: payment ? `Faktura-${payment.id}.pdf` : `Faktury-TakeMe-${month}.zip` });
     } catch (e) {
       toast({ title: 'Faktúry sa nepodarilo pripraviť', description: (e as Error).message, variant: 'destructive' });
@@ -32,13 +32,9 @@ export default function AdminInvoiceGenerator({ rows, month }: { rows: InvoicePa
   return <Card>
     <CardHeader><CardTitle>Generovať faktúry</CardTitle></CardHeader>
     <CardContent className="space-y-4">
-      <p className="text-sm text-muted-foreground">Za každú prijatú platbu pripravíš samostatnú zjednodušenú faktúru s rozpisom základu dane a DPH. ZIP obsahuje všetky PDF v jednom priečinku a súhrn CSV. Držané platby sa nefakturujú.</p>
+      <p className="text-sm text-muted-foreground">Za každú prijatú platbu pripravíš samostatnú faktúru s rozpisom základu dane a DPH. ZIP obsahuje všetky PDF v jednom priečinku a súhrn CSV. Držané platby sa nefakturujú.</p>
       <div className="rounded-lg border p-3 text-sm">{ISSUER.name} · {ISSUER.address}<br />IČO {ISSUER.ico} · DIČ {ISSUER.dic} · IČ DPH {ISSUER.icDph} · DPH 23 %</div>
-      <div className="space-y-1">
-        <Label htmlFor="invoice-issue-date">Dátum vyhotovenia faktúr</Label>
-        <Input id="invoice-issue-date" type="date" className="max-w-xs" value={issueDate} onChange={e => { setIssueDate(e.target.value); setReady(null); }} />
-        <p className="text-xs text-muted-foreground">Predvolený je dnešný deň. Dátum prijatia platby zostáva skutočný, podľa slovenského času. Pri opätovnom exporte už vystavených faktúr zadaj pôvodný dátum vyhotovenia; spätne nepredstieraj vystavenie.</p>
-      </div>
+      <p className="text-xs text-muted-foreground">Každá faktúra má vlastný dátum vyhotovenia, predvolene podľa prijatia danej platby v slovenskom čase. Skontroluj ho podľa účtovnej evidencie; pri novom vystavení zadaj skutočný deň vyhotovenia. Dátum prijatia platby a daňovej povinnosti sa nemení.</p>
       <p className="text-xs text-muted-foreground">Predvolené čísla TM obsahujú jedinečný identifikátor platby a pri opakovaní sa nemenia. Ak už má platba faktúru (napríklad 20260001), zadaj jej pôvodné číslo. Export čísla ani faktúry neukladá do účtovnej evidencie.</p>
       <div className="space-y-3">
         {rows.map(p => {
@@ -48,6 +44,8 @@ export default function AdminInvoiceGenerator({ rows, month }: { rows: InvoicePa
             {reason ? <p className="text-sm text-muted-foreground">Vynechané: {reason}</p> : <>
               <Label htmlFor={`invoice-${p.id}`}>Číslo faktúry pre platbu {p.id}</Label>
               <Input id={`invoice-${p.id}`} maxLength={100} value={numbers[p.id] ?? adminInvoiceNumber(p)} onChange={e => { setNumbers(prev => ({ ...prev, [p.id]: e.target.value })); setReady(null); }} />
+              <Label htmlFor={`invoice-date-${p.id}`}>Dátum vyhotovenia pre platbu {p.id}</Label>
+              <Input id={`invoice-date-${p.id}`} type="date" min={slovakPaymentDate(p.created)} value={issueDates[p.id] ?? slovakPaymentDate(p.created)} onChange={e => { setIssueDates(prev => ({ ...prev, [p.id]: e.target.value })); setReady(null); }} />
               <Button variant="outline" disabled={!confirmed || busy} onClick={() => generate(p)}>Pripraviť PDF</Button>
             </>}
           </div>;
@@ -55,7 +53,7 @@ export default function AdminInvoiceGenerator({ rows, month }: { rows: InvoicePa
       </div>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1" checked={confirmed} onChange={e => { setConfirmed(e.target.checked); setReady(null); }} />
-        <span>Potvrdzujem firemné údaje, DPH, dátum vyhotovenia a čísla podľa svojej účtovnej evidencie.</span>
+        <span>Potvrdzujem firemné údaje, DPH, dátumy vyhotovenia a čísla podľa svojej účtovnej evidencie.</span>
       </label>
       <div className="flex flex-wrap gap-3">
         <Button disabled={!confirmed || busy || !eligible.length} onClick={() => generate()}>{busy ? 'Pripravujem…' : `Pripraviť všetky faktúry (${eligible.length}) do ZIP-u`}</Button>

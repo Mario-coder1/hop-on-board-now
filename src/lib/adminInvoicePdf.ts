@@ -18,7 +18,7 @@ export async function adminInvoicePdf(p: InvoicePayment, issueDate: string, numb
     pageSize: 'A4', pageMargins: [40, 40, 40, 40], defaultStyle: { font: 'Roboto', fontSize: 10, color: '#172033' },
     content: [
       { text: 'TakeMe', fontSize: 22, bold: true, color: '#0284C7' },
-      { text: 'ZJEDNODUŠENÁ FAKTÚRA', fontSize: 20, bold: true, margin: [0, 18, 0, 8] },
+      { text: 'FAKTÚRA', fontSize: 20, bold: true, margin: [0, 18, 0, 8] },
       { text: `Číslo: ${number}`, margin: [0, 0, 0, 22] },
       { columns: [
         { stack: [{ text: 'DODÁVATEĽ', bold: true }, ISSUER.name, ISSUER.address, `IČO: ${ISSUER.ico}`, `DIČ: ${ISSUER.dic}`, `IČ DPH: ${ISSUER.icDph}`, ISSUER.email] },
@@ -43,7 +43,7 @@ export async function adminInvoicePdf(p: InvoicePayment, issueDate: string, numb
   };
   return pdfMake.createPdf(doc).getBlob();
 }
-export async function adminInvoicesZip(payments: InvoicePayment[], month: string, issueDate: string, numbers: Record<string, string>) {
+export async function adminInvoicesZip(payments: InvoicePayment[], month: string, issueDates: Record<string, string>, numbers: Record<string, string>) {
   const eligible = payments.filter(p => !invoiceExclusion(p));
   if (!eligible.length) throw new Error('Nie sú dostupné platby na fakturáciu.');
   const selectedNumbers = eligible.map(p => (numbers[p.id] ?? adminInvoiceNumber(p)).trim());
@@ -51,10 +51,10 @@ export async function adminInvoicesZip(payments: InvoicePayment[], month: string
   const zip = new JSZip();
   const folder = zip.folder(`Faktury-TakeMe-${month}`)!;
   for (const [i, p] of eligible.entries()) {
-    const blob = await adminInvoicePdf(p, issueDate, selectedNumbers[i]);
+    const blob = await adminInvoicePdf(p, issueDates[p.id] ?? slovakPaymentDate(p.created), selectedNumbers[i]);
     folder.file(`Faktura-${p.id}.pdf`, await blob.arrayBuffer());
   }
-  folder.file('Prehlad-faktur.csv', invoicesCsv(eligible, issueDate, numbers));
+  folder.file('Prehlad-faktur.csv', invoicesCsv(eligible, issueDates, numbers));
   folder.file('Informacie.txt', 'Faktúry sa týkajú rezervačných poplatkov TakeMe. Pred zaúčtovaním overte čísla vo vašej evidencii, dátumy a daňový režim. Export nevytvára účtovnú evidenciu ani nemení platby. Refundované platby potrebujú opravné doklady a nie sú fakturované v tomto balíku.');
   return zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
 }

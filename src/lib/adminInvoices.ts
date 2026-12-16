@@ -21,11 +21,11 @@ export function invoiceExclusion(p: InvoicePayment): string | null {
 export const slovakPaymentDate = (created: string) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bratislava' }).format(new Date(created));
 // Full charge IDs prevent collisions and remain stable across repeated exports.
 export const adminInvoiceNumber = (p: InvoicePayment) => `TM-${slovakPaymentDate(p.created).slice(0, 4)}-${p.id}`;
-export function invoicesCsv(payments: InvoicePayment[], issueDate: string, numbers: Record<string, string>) {
+export function invoicesCsv(payments: InvoicePayment[], issueDates: Record<string, string>, numbers: Record<string, string>) {
   const header = ['cislo_faktury', 'datum_vyhotovenia', 'datum_prijatia_platby', 'zakaznik', 'email', 'zaklad_dane', 'dph_23', 'spolu', 'stripe_poplatok', 'stripe_platba'];
   const lines = payments.map(p => {
     const { baseCents, vatCents } = splitVat(paymentCents(p), VAT_RATE);
-    return [numbers[p.id] ?? adminInvoiceNumber(p), issueDate, slovakPaymentDate(p.created), p.customer_name || '', p.customer_email || '', formatEurCents(baseCents), formatEurCents(vatCents), formatEurCents(paymentCents(p)), formatEurCents(p.stripe_fee_cents || 0), p.id].map(value => csvCell(value)).join(';');
+    return [numbers[p.id] ?? adminInvoiceNumber(p), issueDates[p.id] ?? slovakPaymentDate(p.created), slovakPaymentDate(p.created), p.customer_name || '', p.customer_email || '', formatEurCents(baseCents), formatEurCents(vatCents), formatEurCents(paymentCents(p)), formatEurCents(p.stripe_fee_cents || 0), p.id].map(value => csvCell(value)).join(';');
   });
   return '\uFEFF' + [header.join(';'), ...lines].join('\r\n');
 }
