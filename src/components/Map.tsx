@@ -11,10 +11,11 @@ export type MapMarker = {
   id: string;
   lat: number;
   lng: number;
-  type: 'driver' | 'passenger' | 'origin' | 'destination' | 'pickup' | 'stop' | 'dropoff' | 'live-driver' | 'gas_station';
+  type: 'driver' | 'passenger' | 'origin' | 'destination' | 'pickup' | 'stop' | 'dropoff' | 'live-driver' | 'driver-avatar' | 'gas_station';
   popup?: string;
   avatarUrl?: string | null;
   label?: string;
+  compact?: boolean;
 };
 
 export interface MapProps {

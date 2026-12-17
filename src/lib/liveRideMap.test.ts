@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { currentRideRoute, isCurrentLocation, locationAgeLabel, LIVE_LOCATION_MAX_AGE_MS, isLiveMapRide } from './liveRideMap';
+import { currentRideRoute, isCurrentLocation, locationAgeLabel, LIVE_LOCATION_MAX_AGE_MS, isLiveMapRide, isRideNearViewer } from './liveRideMap';
 
 const original = JSON.stringify([[17.1, 48.1], [17.2, 48.2]]);
 const changed = JSON.stringify([[18.1, 49.1], [18.2, 49.2], [18.3, 49.3]]);
+
+describe('live map shows only rides within 20 km of the viewer', () => {
+  // Road running east along lat 49.0; 0.1° of longitude here is about 7.3 km.
+  const road: [number, number][] = [[18.0, 49.0], [18.5, 49.0], [19.0, 49.0], [19.5, 49.0]];
+  it('shows a ride whose driver is within 20 km', () => {
+    expect(isRideNearViewer([18.0, 49.0], null, { lat: 49.0, lng: 18.2 })).toBe(true);
+  });
+  it('shows a distant driver whose remaining road passes within 20 km', () => {
+    expect(isRideNearViewer([19.0, 49.1], road, { lat: 49.0, lng: 18.0 })).toBe(true);
+  });
+  it('hides a ride that already passed the viewer and is now far away', () => {
+    expect(isRideNearViewer([18.0, 49.0], road, { lat: 49.0, lng: 19.0 })).toBe(false);
+  });
+  it('hides a ride whose road stays farther than 20 km', () => {
+    expect(isRideNearViewer([18.5, 49.3], road, { lat: 49.0, lng: 18.0 })).toBe(false);
+  });
+});
 
 describe('live ride map', () => {
   it('shows an active ride with recorded location after departure even without an in_progress status', () => {

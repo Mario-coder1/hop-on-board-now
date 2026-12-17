@@ -10,10 +10,11 @@ interface MapProps {
     id: string;
     lat: number;
     lng: number;
-    type: 'driver' | 'passenger' | 'origin' | 'destination' | 'pickup' | 'stop' | 'dropoff' | 'live-driver' | 'gas_station';
+    type: 'driver' | 'passenger' | 'origin' | 'destination' | 'pickup' | 'stop' | 'dropoff' | 'live-driver' | 'driver-avatar' | 'gas_station';
     popup?: string;
     avatarUrl?: string | null;
     label?: string;
+    compact?: boolean; // avatar circle only, without the name tag
   }>;
   waypoints?: Array<{ lat: number; lng: number }>; // Intermediate stops for route
   route?: Array<[number, number]>;
@@ -266,7 +267,12 @@ const Map: React.FC<MapProps> = ({
       const el = document.createElement('div');
       el.className = 'custom-marker';
 
-      if (markerData.type === 'live-driver') {
+      if (markerData.type === 'live-driver' || markerData.type === 'driver-avatar') {
+        const isLive = markerData.type === 'live-driver';
+        const avatarSize = markerData.compact ? 46 : 56;
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', `Zobraziť jazdu: ${markerData.label || 'Vodič'}`);
         // Rich avatar marker for live drivers
         const wrap = document.createElement('div');
         wrap.style.cssText = `
@@ -280,10 +286,10 @@ const Map: React.FC<MapProps> = ({
 
         const avatarRing = document.createElement('div');
         avatarRing.style.cssText = `
-          width: 56px;
-          height: 56px;
+          width: ${avatarSize}px;
+          height: ${avatarSize}px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #20b4a8, #16a085);
+          background: ${isLive ? 'linear-gradient(135deg, #20b4a8, #16a085)' : '#94a3b8'};
           padding: 3px;
           position: relative;
         `;
@@ -298,7 +304,7 @@ const Map: React.FC<MapProps> = ({
           animation: lovable-live-driver-pulse 1.8s ease-out infinite;
           pointer-events: none;
         `;
-        avatarRing.appendChild(pulse);
+        if (isLive) avatarRing.appendChild(pulse);
 
         if (!document.getElementById('lovable-live-driver-pulse-style')) {
           const style = document.createElement('style');
@@ -339,7 +345,7 @@ const Map: React.FC<MapProps> = ({
 
         wrap.appendChild(avatarRing);
 
-        if (markerData.label) {
+        if (markerData.label && !markerData.compact) {
           const tag = document.createElement('div');
           tag.style.cssText = `
             margin-top: 4px;
@@ -366,6 +372,9 @@ const Map: React.FC<MapProps> = ({
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             onMarkerClick(markerData.id);
+          });
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onMarkerClick(markerData.id); }
           });
         }
       } else if (markerData.type === 'gas_station') {

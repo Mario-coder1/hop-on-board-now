@@ -1,8 +1,23 @@
 import { parseDbTimestamp } from '@/lib/datetime';
-import { parseRoutePolyline, type LngLat } from '@/lib/routeProximity';
+import { parseRoutePolyline, haversineM, closestPointOnRoute, distanceToPolylineM, type LngLat } from '@/lib/routeProximity';
 import type { LiveDriverLocation } from '@/hooks/useLiveRideLocations';
 
 export const LIVE_LOCATION_MAX_AGE_MS = 45_000;
+export const NEARBY_LIVE_RIDE_RADIUS_M = 20_000;
+
+/** A ride is worth showing to a viewer when the driver, or the road still ahead of the driver, comes within the radius. */
+export function isRideNearViewer(
+  viewer: LngLat,
+  route: LngLat[] | null,
+  driver?: { lat: number; lng: number } | null,
+  radiusM = NEARBY_LIVE_RIDE_RADIUS_M,
+): boolean {
+  const driverPoint: LngLat | null = driver ? [driver.lng, driver.lat] : null;
+  if (driverPoint && haversineM(viewer, driverPoint) <= radiusM) return true;
+  if (!route) return false;
+  const ahead = driverPoint ? route.slice(closestPointOnRoute(driverPoint, route).index) : route;
+  return distanceToPolylineM(viewer, ahead) <= radiusM;
+}
 
 /** Starting location sharing does not change a ride's booking status. Never reuse GPS from before its departure. */
 export function isLiveMapRide(ride: { status: string; departure_time: string }, location?: Pick<LiveDriverLocation, 'updated_at'>): boolean {

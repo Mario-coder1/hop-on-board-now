@@ -22,7 +22,8 @@ import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
 import { useLiveMapRides } from '@/hooks/useLiveMapRides';
-import { currentRideRoute, isCurrentLocation, locationAgeLabel, isLiveMapRide } from '@/lib/liveRideMap';
+import { currentRideRoute, isCurrentLocation, locationAgeLabel, isLiveMapRide, isRideNearViewer } from '@/lib/liveRideMap';
+import { useViewerLocation } from '@/hooks/useViewerLocation';
 
 interface ActiveRequest {
   id: string;
@@ -73,7 +74,6 @@ const PassengerDashboard: React.FC = () => {
   const [searchReady, setSearchReady] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [selectedMapRideId, setSelectedMapRideId] = useState<string | null>(null);
-  const [mapSelectionDismissed, setMapSelectionDismissed] = useState(false);
   const [nowTick, setNowTick] = useState(Date.now());
 
   const [activeRequest, setActiveRequest] = useState<ActiveRequest | null>(null);
@@ -132,7 +132,12 @@ const PassengerDashboard: React.FC = () => {
   useSearchMetrics('passenger', JSON.stringify([searchFrom, searchTo]), Boolean(searchFrom.trim() || searchTo.trim()), searchReady && !loading && !segmentSearch.loading, filteredRides.length);
 
   const liveLocations = useLiveRideLocations(liveMapCandidates, true);
-  const liveRides = useMemo(() => liveMapCandidates.filter(ride => isLiveMapRide(ride, liveLocations[ride.driver_id])), [liveMapCandidates, liveLocations]);
+  const viewer = useViewerLocation();
+  const allLiveRides = useMemo(() => liveMapCandidates.filter(ride => isLiveMapRide(ride, liveLocations[ride.driver_id])), [liveMapCandidates, liveLocations]);
+  // With the viewer's position known, keep only rides whose driver or remaining road comes within 20 km.
+  const liveRides = useMemo(() => viewer.position
+    ? allLiveRides.filter(ride => isRideNearViewer(viewer.position!, currentRideRoute(ride), liveLocations[ride.driver_id]))
+    : allLiveRides, [allLiveRides, liveLocations, viewer.position]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowTick(Date.now()), 5000);
@@ -141,6 +146,8 @@ const PassengerDashboard: React.FC = () => {
 
   const gasStations = useGasStations();
   const mapMarkers = useMemo(() => [
+    // Drawn first so a driver's photo at the same spot stays on top and tappable.
+    ...(viewer.position ? [{ id: 'viewer-position', lat: viewer.position[1], lng: viewer.position[0], type: 'passenger' as const, popup: 'Tvoja poloha' }] : []),
     ...liveRides.flatMap(ride => {
       const live = liveLocations[ride.driver_id];
       if (!live) return [];
@@ -148,28 +155,26 @@ const PassengerDashboard: React.FC = () => {
         id: ride.id,
         lat: live.lat,
         lng: live.lng,
-        type: isCurrentLocation(live, nowTick) ? 'live-driver' as const : 'driver' as const,
+        type: isCurrentLocation(live, nowTick) ? 'live-driver' as const : 'driver-avatar' as const,
         avatarUrl: ride.driver?.avatar_url ?? null,
         label: ride.driver?.full_name ?? 'Vodič',
-        popup: locationAgeLabel(live, nowTick),
+        compact: true,
       }];
     }),
     ...gasStations,
-  ], [liveRides, liveLocations, gasStations, nowTick]);
+  ], [liveRides, liveLocations, gasStations, nowTick, viewer.position]);
 
   const selectedMapRide = useMemo(() => {
-    if (mapSelectionDismissed) return null;
-    return liveRides.find(ride => ride.id === selectedMapRideId) ?? liveRides[0] ?? null;
-  }, [liveRides, selectedMapRideId, mapSelectionDismissed]);
+    return liveRides.find(ride => ride.id === selectedMapRideId) ?? null;
+  }, [liveRides, selectedMapRideId]);
   const selectedMapLocation = selectedMapRide ? liveLocations[selectedMapRide.driver_id] : undefined;
   const selectedMapRoute = selectedMapRide ? currentRideRoute(selectedMapRide) : null;
   const selectedMapCenter: [number, number] | undefined = selectedMapLocation
     ? [selectedMapLocation.lng, selectedMapLocation.lat]
-    : selectedMapRoute?.[0];
+    : selectedMapRoute?.[0] ?? viewer.position ?? undefined;
   const selectedLocationIsCurrent = isCurrentLocation(selectedMapLocation, nowTick);
 
   const handleMarkerClick = (id: string) => {
-    setMapSelectionDismissed(false);
     setSelectedMapRideId(prev => (prev === id ? null : id));
   };
 
@@ -296,23 +301,8 @@ const PassengerDashboard: React.FC = () => {
         >
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-lg font-bold tracking-tight">Jazdy naživo</h2>
-            <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">Naživo: {liveRides.length}</span>
+            <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">{viewer.position ? 'Do 20 km' : 'Naživo'}: {liveRides.length}</span>
           </div>
-          {liveRides.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto pb-2 mb-3" aria-label="Vybrať prebiehajúcu jazdu">
-              {liveRides.map(ride => (
-                <button
-                  key={ride.id}
-                  type="button"
-                  aria-pressed={selectedMapRide?.id === ride.id}
-                  onClick={() => { setMapSelectionDismissed(false); setSelectedMapRideId(ride.id); }}
-                  className={`max-w-[240px] shrink-0 truncate rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${selectedMapRide?.id === ride.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:bg-muted'}`}
-                >
-                  {ride.origin_address} → {ride.destination_address}
-                </button>
-              ))}
-            </div>
-          )}
           <div className="dashboard-map overflow-hidden relative">
             <Map
               className="h-[340px] lg:h-[460px]"
@@ -320,7 +310,8 @@ const PassengerDashboard: React.FC = () => {
               markers={mapMarkers}
               onMarkerClick={handleMarkerClick}
               route={selectedMapRoute ?? undefined}
-              zoom={7}
+              key={viewer.position ? 'nearby' : 'all'}
+              zoom={viewer.position ? 9 : 7}
               preferStatic={false}
             />
             <AnimatePresence>
@@ -376,7 +367,7 @@ const PassengerDashboard: React.FC = () => {
                         </Button>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" aria-label="Zavrieť detail jazdy" onClick={() => { setMapSelectionDismissed(true); setSelectedMapRideId(null); }} className="h-8 w-8 text-muted-foreground shrink-0">
+                    <Button variant="ghost" size="icon" aria-label="Zavrieť detail jazdy" onClick={() => setSelectedMapRideId(null)} className="h-8 w-8 text-muted-foreground shrink-0">
                       <X className="w-4 h-4" />
                     </Button>
                   </div>
@@ -391,11 +382,25 @@ const PassengerDashboard: React.FC = () => {
               <div role="status" className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">Načítavam prebiehajúce jazdy…</div>
             ) : liveRides.length === 0 ? (
               <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
-                Momentálne neprebieha žiadna jazda. Po jej spustení tu uvidíš aktuálnu trasu a polohu vodiča.
+                {viewer.position ? 'Do 20 km od teba teraz nejde žiadna jazda.' : 'Momentálne neprebieha žiadna jazda.'}
               </div>
             ) : selectedMapRide && !selectedLocationIsCurrent ? (
               <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
                 Trasa je viditeľná. Na čerstvú polohu vybraného vodiča zatiaľ čakáme.
+              </div>
+            ) : !viewer.position ? (
+              <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {viewer.status === 'denied' ? 'Poloha je v zariadení vypnutá, preto vidíš všetky jazdy.'
+                    : viewer.status === 'unavailable' ? 'Polohu sa nepodarilo zistiť, preto vidíš všetky jazdy.'
+                    : viewer.status === 'loading' ? 'Zisťujem tvoju polohu…'
+                    : 'Vidíš všetky prebiehajúce jazdy.'}
+                </span>
+                {viewer.status !== 'loading' && (
+                  <button type="button" className="font-semibold text-primary underline" onClick={viewer.request}>
+                    Len do 20 km odo mňa
+                  </button>
+                )}
               </div>
             ) : null}
           </div>
