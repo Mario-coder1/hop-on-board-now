@@ -22,7 +22,7 @@ import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
 import { useLiveMapRides } from '@/hooks/useLiveMapRides';
-import { currentRideRoute, isCurrentLocation, locationAgeLabel } from '@/lib/liveRideMap';
+import { currentRideRoute, isCurrentLocation, locationAgeLabel, isLiveMapRide } from '@/lib/liveRideMap';
 
 interface ActiveRequest {
   id: string;
@@ -77,7 +77,7 @@ const PassengerDashboard: React.FC = () => {
   const [nowTick, setNowTick] = useState(Date.now());
 
   const [activeRequest, setActiveRequest] = useState<ActiveRequest | null>(null);
-  const { data: liveRides = [], isPending: liveMapLoading, isError: liveMapError, refetch: refetchLiveMap } = useLiveMapRides<Ride>();
+  const { data: liveMapCandidates = [], isPending: liveMapLoading, isError: liveMapError, refetch: refetchLiveMap } = useLiveMapRides<Ride>();
 
   useEffect(() => { fetchRides(); }, []);
   useRidesRealtime(() => { fetchRides(); void refetchLiveMap(); }, 'passenger-dash-rides');
@@ -131,7 +131,8 @@ const PassengerDashboard: React.FC = () => {
 
   useSearchMetrics('passenger', JSON.stringify([searchFrom, searchTo]), Boolean(searchFrom.trim() || searchTo.trim()), searchReady && !loading && !segmentSearch.loading, filteredRides.length);
 
-  const liveLocations = useLiveRideLocations(liveRides);
+  const liveLocations = useLiveRideLocations(liveMapCandidates, true);
+  const liveRides = useMemo(() => liveMapCandidates.filter(ride => isLiveMapRide(ride, liveLocations[ride.driver_id])), [liveMapCandidates, liveLocations]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowTick(Date.now()), 5000);

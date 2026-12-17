@@ -4,6 +4,15 @@ import type { LiveDriverLocation } from '@/hooks/useLiveRideLocations';
 
 export const LIVE_LOCATION_MAX_AGE_MS = 45_000;
 
+/** Starting location sharing does not change a ride's booking status. Never reuse GPS from before its departure. */
+export function isLiveMapRide(ride: { status: string; departure_time: string }, location?: Pick<LiveDriverLocation, 'updated_at'>): boolean {
+  if (ride.status === 'in_progress') return true;
+  if (ride.status !== 'active' || !location) return false;
+  const departure = parseDbTimestamp(ride.departure_time)?.getTime();
+  const recorded = parseDbTimestamp(location.updated_at)?.getTime();
+  return departure != null && recorded != null && recorded >= departure;
+}
+
 export function currentRideRoute(ride: { live_route_polyline?: string | null; route_polyline?: string | null }): LngLat[] | null {
   return parseRoutePolyline(ride.live_route_polyline) ?? parseRoutePolyline(ride.route_polyline);
 }
