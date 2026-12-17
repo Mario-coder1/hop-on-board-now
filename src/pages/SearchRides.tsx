@@ -27,7 +27,7 @@ import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
 import { useLiveMapRides } from '@/hooks/useLiveMapRides';
-import { currentRideRoute } from '@/lib/liveRideMap';
+import { currentRideRoute, isCurrentLocation, isLiveMapRide, locationAgeLabel } from '@/lib/liveRideMap';
 import {
   parseRoutePolyline,
   isPointNearRoute,
@@ -362,7 +362,7 @@ const SearchRides = () => {
 
   // Only show real live driver positions. Never fall back to origin/destination points.
   const gasStations = useGasStations();
-  const mapRides = useMemo(() => [...new globalThis.Map([...filteredRides, ...liveMapRides].map(ride => [ride.id, ride])).values()], [filteredRides, liveMapRides]);
+  const mapRides = useMemo(() => [...new globalThis.Map([...filteredRides, ...liveMapRides.filter(ride => isLiveMapRide(ride, liveLocations[ride.driver_id]))].map(ride => [ride.id, ride])).values()], [filteredRides, liveMapRides, liveLocations]);
   const markers = useMemo(() => {
     const live = mapRides.flatMap(ride => {
       const l = liveLocations[ride.driver_id];
@@ -371,9 +371,10 @@ const SearchRides = () => {
         id: ride.id,
         lat: l.lat,
         lng: l.lng,
-        type: 'live-driver' as const,
+        type: isCurrentLocation(l, Date.now()) ? 'live-driver' as const : 'driver' as const,
         avatarUrl: ride.driver?.avatar_url ?? null,
         label: ride.driver?.full_name ?? 'Vodič',
+        popup: locationAgeLabel(l, Date.now()),
       }];
     });
     return [...live, ...gasStations];

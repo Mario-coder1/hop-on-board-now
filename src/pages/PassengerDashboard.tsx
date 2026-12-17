@@ -330,7 +330,7 @@ const PassengerDashboard: React.FC = () => {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12 }}
-                  className="absolute left-3 right-3 bottom-3 z-10 bg-background border border-border rounded-lg p-4 shadow-glass-lg"
+                  className="relative z-10 m-3 bg-background border border-border rounded-lg p-4 shadow-glass-lg"
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-11 h-11 rounded-full bg-muted overflow-hidden border border-border flex items-center justify-center font-semibold shrink-0">

@@ -1,3 +1,6 @@
+# Pavlova jazda na živej mape
+- [x] Mapa zahŕňa aj jazdu active s polohou zaznamenanou po odchode, bez zmeny stavu jazdy či rezervácií; posledná poloha nie je označená ako čerstvá. Skutočná jazda Pavla Dominka Kysucký Lieskovec → Beluša overená v prihlásenej mape. Detail je pod mapou, aby nezakrýval vodiča. Sedem testov prešlo.
+
 # Oprava živej mapy cestujúceho
 - [x] Prebiehajúce jazdy majú samostatné načítanie bez filtrov miest, kategórie a rezervačného času; posledná poloha zostáva viditeľná a po pripojení sa obnoví. Päť testov a prihlásená mapa so simulovanou plnou jazdou, novou trasou a obnovením polohy prešli na počítači aj telefóne. Momentálne nie je žiadna skutočná prebiehajúca jazda; fyzický pohyb vodiča nebol overený.
 
