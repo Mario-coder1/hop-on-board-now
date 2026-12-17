@@ -61,20 +61,26 @@ export function useLiveRideLocations(rides: RideDriverRef[], includeActive = fal
       });
     };
 
-    void supabase
-      .from('user_locations')
-      .select('profile_id, lat, lng, heading, speed, updated_at')
-      .in('profile_id', ids)
-      .then(({ data, error }) => {
-        if (cancelled || error || !data) return;
-        data.forEach(row => updateLocation(row.profile_id, row));
-      });
+    const refresh = () => {
+      void supabase
+        .from('user_locations')
+        .select('profile_id, lat, lng, heading, speed, updated_at')
+        .in('profile_id', ids)
+        .then(({ data, error }) => {
+          if (cancelled || error || !data) return;
+          data.forEach(row => updateLocation(row.profile_id, row));
+        });
+    };
+    refresh();
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', onVisible);
 
     const channels = ids.flatMap(profileId => {
       const broadcast = supabase
         .channel(broadcastTopic(profileId), { config: { broadcast: { self: false } } })
         .on('broadcast', { event: 'loc' }, message => updateLocation(profileId, message.payload))
-        .subscribe();
+        .subscribe(status => { if (status === 'SUBSCRIBED') refresh(); });
       const database = supabase
         .channel(`live-ride-location-${profileId}-${Math.random().toString(36).slice(2, 8)}`)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_locations', filter: `profile_id=eq.${profileId}` }, payload => updateLocation(profileId, payload.new))
@@ -85,6 +91,8 @@ export function useLiveRideLocations(rides: RideDriverRef[], includeActive = fal
 
     return () => {
       cancelled = true;
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', onVisible);
       channels.forEach(channel => { void supabase.removeChannel(channel); });
     };
   }, [driverKey]);

@@ -26,6 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
+import { useLiveMapRides } from '@/hooks/useLiveMapRides';
 import { currentRideRoute } from '@/lib/liveRideMap';
 import {
   parseRoutePolyline,
@@ -141,8 +142,9 @@ const SearchRides = () => {
     fetchRides();
   }, []);
 
-  // Realtime: keep available_seats fresh whenever any ride row changes
-  useRidesRealtime(() => { fetchRides(); }, 'search-rides');
+  const { data: liveMapRides = [], refetch: refetchLiveMap } = useLiveMapRides<Ride>();
+  // Realtime: tracking is not filtered by remaining seats or booking eligibility.
+  useRidesRealtime(() => { fetchRides(); void refetchLiveMap(); }, 'search-rides');
 
   const fetchRides = async () => {
     const { data, error } = await supabase
@@ -171,7 +173,8 @@ const SearchRides = () => {
   };
 
   // Broadcast provides immediate movement; filtered database updates recover missed messages.
-  const liveLocations = useLiveRideLocations(rides, true);
+  const locationRides = useMemo(() => [...new globalThis.Map([...rides, ...liveMapRides].map(ride => [ride.id, ride])).values()], [rides, liveMapRides]);
+  const liveLocations = useLiveRideLocations(locationRides, true);
 
   // Reverse-geocode each live driver's position into a town name (cached by ~1 km grid)
   const [livePlaceNames, setLivePlaceNames] = useState<Record<string, string>>({});
@@ -359,8 +362,9 @@ const SearchRides = () => {
 
   // Only show real live driver positions. Never fall back to origin/destination points.
   const gasStations = useGasStations();
+  const mapRides = useMemo(() => [...new globalThis.Map([...filteredRides, ...liveMapRides].map(ride => [ride.id, ride])).values()], [filteredRides, liveMapRides]);
   const markers = useMemo(() => {
-    const live = filteredRides.flatMap(ride => {
+    const live = mapRides.flatMap(ride => {
       const l = liveLocations[ride.driver_id];
       if (!l) return [];
       return [{
@@ -373,12 +377,12 @@ const SearchRides = () => {
       }];
     });
     return [...live, ...gasStations];
-  }, [filteredRides, liveLocations, gasStations]);
+  }, [mapRides, liveLocations, gasStations]);
 
   const [selectedMapRideId, setSelectedMapRideId] = useState<string | null>(null);
   const selectedMapRide = useMemo(
-    () => filteredRides.find(r => r.id === selectedMapRideId) || null,
-    [filteredRides, selectedMapRideId]
+    () => mapRides.find(r => r.id === selectedMapRideId) || null,
+    [mapRides, selectedMapRideId]
   );
 
   const handleMarkerClick = (id: string) => {

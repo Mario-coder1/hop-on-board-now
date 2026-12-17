@@ -1,3 +1,6 @@
+# Oprava živej mapy cestujúceho
+- [x] Prebiehajúce jazdy majú samostatné načítanie bez filtrov miest, kategórie a rezervačného času; posledná poloha zostáva viditeľná a po pripojení sa obnoví. Päť testov a prihlásená mapa so simulovanou plnou jazdou, novou trasou a obnovením polohy prešli na počítači aj telefóne. Momentálne nie je žiadna skutočná prebiehajúca jazda; fyzický pohyb vodiča nebol overený.
+
 # Faktúry v administrácii
 - [x] Názov PDF je Faktúra; každá platba má samostatný upraviteľný dátum vyhotovenia predvolený podľa slovenského dátumu platby. Overené dve rozdielne platby v stiahnutom ZIP-e aj CSV, samostatné PDF a 11 testov; PDF vizuálne bez prekrývania či orezania.
 - [x] V administrácii Faktúry a daňový export: jednotlivé PDF a ZIP s CSV, potvrdené firemné údaje a DPH, stabilné upraviteľné čísla a kontrola dátumu. Prihlásená administrácia so skúšobnými platbami stiahla oba súbory; PDF vizuálne aj obsahovo overené, telefón bez pretečenia. Refundácie, iné meny a platby nad 100 € sa vynechávajú s vysvetlením; export nie je účtovná evidencia. Zverejnenie na takeme.sk čaká na používateľa.

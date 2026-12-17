@@ -21,6 +21,7 @@ import RouteChangeHistory from '@/components/RouteChangeHistory';
 import { useSearchMetrics } from '@/hooks/useSearchMetrics';
 import { DISCOVERABLE_RIDE_STATUSES, joinableRidesFilter, filterJoinableRides } from '@/lib/rideDiscovery';
 import { useLiveRideLocations } from '@/hooks/useLiveRideLocations';
+import { useLiveMapRides } from '@/hooks/useLiveMapRides';
 import { currentRideRoute, isCurrentLocation, locationAgeLabel } from '@/lib/liveRideMap';
 
 interface ActiveRequest {
@@ -76,9 +77,10 @@ const PassengerDashboard: React.FC = () => {
   const [nowTick, setNowTick] = useState(Date.now());
 
   const [activeRequest, setActiveRequest] = useState<ActiveRequest | null>(null);
+  const { data: liveRides = [], isPending: liveMapLoading, isError: liveMapError, refetch: refetchLiveMap } = useLiveMapRides<Ride>();
 
   useEffect(() => { fetchRides(); }, []);
-  useRidesRealtime(() => { fetchRides(); }, 'passenger-dash-rides');
+  useRidesRealtime(() => { fetchRides(); void refetchLiveMap(); }, 'passenger-dash-rides');
 
 
   useEffect(() => {
@@ -129,10 +131,6 @@ const PassengerDashboard: React.FC = () => {
 
   useSearchMetrics('passenger', JSON.stringify([searchFrom, searchTo]), Boolean(searchFrom.trim() || searchTo.trim()), searchReady && !loading && !segmentSearch.loading, filteredRides.length);
 
-  const liveRides = useMemo(
-    () => filteredRides.filter(ride => ride.status === 'in_progress'),
-    [filteredRides]
-  );
   const liveLocations = useLiveRideLocations(liveRides);
 
   useEffect(() => {
@@ -144,14 +142,15 @@ const PassengerDashboard: React.FC = () => {
   const mapMarkers = useMemo(() => [
     ...liveRides.flatMap(ride => {
       const live = liveLocations[ride.driver_id];
-      if (!live || !isCurrentLocation(live, nowTick)) return [];
+      if (!live) return [];
       return [{
         id: ride.id,
         lat: live.lat,
         lng: live.lng,
-        type: 'live-driver' as const,
+        type: isCurrentLocation(live, nowTick) ? 'live-driver' as const : 'driver' as const,
         avatarUrl: ride.driver?.avatar_url ?? null,
         label: ride.driver?.full_name ?? 'Vodič',
+        popup: locationAgeLabel(live, nowTick),
       }];
     }),
     ...gasStations,
@@ -383,7 +382,13 @@ const PassengerDashboard: React.FC = () => {
                 </motion.div>
               )}
             </AnimatePresence>
-            {liveRides.length === 0 ? (
+            {liveMapError ? (
+              <div role="alert" className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
+                Živé jazdy sa nepodarilo načítať. <button type="button" className="underline" onClick={() => void refetchLiveMap()}>Skúsiť znova</button>
+              </div>
+            ) : liveMapLoading ? (
+              <div role="status" className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">Načítavam prebiehajúce jazdy…</div>
+            ) : liveRides.length === 0 ? (
               <div className="absolute inset-x-3 top-3 z-10 bg-background/95 border border-border rounded-xl px-3 py-2 text-[11px] text-muted-foreground">
                 Momentálne neprebieha žiadna jazda. Po jej spustení tu uvidíš aktuálnu trasu a polohu vodiča.
               </div>
