@@ -1,0 +1,4 @@
+CREATE FUNCTION public.ring_live_map_status_changed() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN IF EXISTS (SELECT 1 FROM new_rows n JOIN old_rows o ON n.id=o.id WHERE n.status IS DISTINCT FROM o.status) THEN PERFORM realtime.send('{}'::jsonb,'changed','live-map-rides',true); END IF; RETURN NULL; END $$;
+REVOKE ALL ON FUNCTION public.ring_live_map_status_changed() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER live_map_status_changed AFTER UPDATE ON public.rides REFERENCING NEW TABLE AS new_rows OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION public.ring_live_map_status_changed();
+CREATE POLICY "Authenticated live map status doorbell" ON realtime.messages FOR SELECT TO authenticated USING ((SELECT realtime.topic())='live-map-rides' AND (SELECT auth.uid()) IS NOT NULL);

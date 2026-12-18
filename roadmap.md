@@ -1,3 +1,6 @@
+# Automatické zmiznutie ukončenej jazdy
+- [x] Súkromné upozornenie bez údajov obnoví mapy po zmene stavu; ukončené a zrušené jazdy zmiznú bez rozšírenia prístupov. Pätnásť testov prešlo; otvorená mapa so simulovaným ukončením odstránila profilovku aj otvorený detail bez obnovenia stránky. Skutočná jazda nebola ukončená.
+
 # Pavlova jazda na živej mape
 - [x] Mapa zahŕňa aj jazdu active s polohou zaznamenanou po odchode, bez zmeny stavu jazdy či rezervácií; posledná poloha nie je označená ako čerstvá. Skutočná jazda Pavla Dominka Kysucký Lieskovec → Beluša overená v prihlásenej mape. Detail je pod mapou, aby nezakrýval vodiča. Sedem testov prešlo.
 

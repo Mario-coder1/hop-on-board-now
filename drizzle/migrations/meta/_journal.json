@@ -323,6 +323,13 @@
       "when": 1797413865974,
       "tag": "0045_optimize_wishes_doorbell_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797580880845,
+      "tag": "0046_live_map_status_doorbell",
+      "breakpoints": true
     }
   ]
 }
