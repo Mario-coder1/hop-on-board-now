@@ -1,14 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { adminInvoiceNumber, invoiceExclusion, invoicesCsv, slovakPaymentDate, type InvoicePayment } from './adminInvoices';
+import { adminInvoiceNumbers, invoiceExclusion, invoicesCsv, slovakPaymentDate, type InvoicePayment } from './adminInvoices';
 const payment: InvoicePayment = { id: 'ch_abc123', created: '2026-10-07T12:00:00Z', amount: 1, refunded: 0, amount_cents: 100, currency: 'eur', customer_name: 'Ján', customer_email: null, description: null, payment_intent: null };
 describe('admin invoice exports', () => {
   it('exports 1 euro as 0.81 base and 0.19 VAT without deducting Stripe fee', () => {
     const csv = invoicesCsv([{ ...payment, stripe_fee_cents: 27 }], {}, {});
     expect(csv).toContain('0.81'); expect(csv).toContain('0.19'); expect(csv).toContain('1.00'); expect(csv).toContain('0.27');
   });
-  it('retains unique stable numbers across repeated exports', () => {
-    expect(adminInvoiceNumber(payment)).toBe(adminInvoiceNumber({ ...payment }));
-    expect(adminInvoiceNumber(payment)).not.toBe(adminInvoiceNumber({ ...payment, id: 'ch_xyz123' }));
+  it('assigns numeric yearly sequences regardless of payment order', () => {
+    const second = { ...payment, id: 'ch_xyz123', created: '2026-10-21T12:00:00Z' };
+    const nextYear = { ...payment, id: 'ch_next123', created: '2027-01-03T12:00:00Z' };
+    const numbers = adminInvoiceNumbers([nextYear, second, payment]);
+    expect(numbers).toEqual({ ch_abc123: '20260001', ch_xyz123: '20260002', ch_next123: '20270001' });
+    expect(Object.values(numbers).every(number => /^\d+$/.test(number))).toBe(true);
+    expect(adminInvoiceNumbers([payment, second, nextYear])).toEqual(numbers);
   });
   it('keeps original invoice numbers entered by the administrator', () => {
     expect(invoicesCsv([payment], {}, { ch_abc123: '20260001' })).toContain('20260001');

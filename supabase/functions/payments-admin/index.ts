@@ -123,8 +123,13 @@ Deno.serve(async (req) => {
     const month = String(body?.month ?? "");
     if (!/^\d{4}-\d{2}$/.test(month)) return json({ error: "Neplatný mesiac" }, 400);
     const env: StripeEnv = body?.environment === "sandbox" ? "sandbox" : "live";
-    const start = new Date(`${month}-01T00:00:00Z`);
-    const end = new Date(start); end.setUTCMonth(end.getUTCMonth() + 1);
+    // Invoice numbering needs the whole calendar year, while the visible export stays monthly.
+    const includeInvoiceYear = body?.include_invoice_year === true;
+    const rangeMonth = includeInvoiceYear ? `${month.slice(0, 4)}-01` : month;
+    const start = new Date(`${rangeMonth}-01T00:00:00Z`);
+    const end = new Date(start);
+    if (includeInvoiceYear) end.setUTCFullYear(end.getUTCFullYear() + 1);
+    else end.setUTCMonth(end.getUTCMonth() + 1);
     try {
       const stripe = createStripeClient(env);
       const rows: any[] = [];
@@ -165,7 +170,10 @@ Deno.serve(async (req) => {
           ride_id: c.metadata?.ride_id ?? c.metadata?.rideId ?? null,
         });
       }
-      return json({ rows });
+      return json({
+        rows: includeInvoiceYear ? rows.filter(row => String(row.created).startsWith(month)) : rows,
+        numbering_rows: rows,
+      });
     } catch (e) {
       return json({ error: (e as Error).message }, 400);
     }

@@ -13,7 +13,9 @@ describe('invoice generation safeguards', () => {
     await adminInvoicesZip([payment, second], '2026-10', {}, {});
     const contents = vi.mocked(pdfMake.createPdf).mock.calls.map(call => JSON.stringify(call[0].content));
     expect(contents[0]).toContain('Dátum vyhotovenia: 07.10.2026');
+    expect(contents[0]).toContain('Číslo: 20260001');
     expect(contents[1]).toContain('Dátum vyhotovenia: 22.10.2026');
+    expect(contents[1]).toContain('Číslo: 20260002');
     await adminInvoicesZip([payment, second], '2026-10', { ch_abc123: '2026-12-16' }, {});
     const corrected = vi.mocked(pdfMake.createPdf).mock.calls.slice(2).map(call => JSON.stringify(call[0].content));
     expect(corrected[0]).toContain('Dátum vyhotovenia: 16.12.2026');
@@ -22,8 +24,16 @@ describe('invoice generation safeguards', () => {
   it('rejects an issue date before the actual payment', async () => {
     await expect(adminInvoicePdf(payment, '2026-10-06', '20260001')).rejects.toThrow('pred prijatím');
   });
-  it('rejects empty invoice numbers rather than silently replacing them', async () => {
-    await expect(adminInvoicePdf(payment, '2026-10-07', '')).rejects.toThrow('číslo');
+  it('accepts only numeric invoice numbers', async () => {
+    await expect(adminInvoicePdf(payment, '2026-10-07', '')).rejects.toThrow('iba číslice');
+    await expect(adminInvoicePdf(payment, '2026-10-07', 'TM-2026-ch_abc123')).rejects.toThrow('iba číslice');
+    await expect(adminInvoicePdf(payment, '2026-10-07', '20260001')).resolves.toBeDefined();
+  });
+  it('keeps the full-year sequence when exporting only a later month', async () => {
+    vi.mocked(pdfMake.createPdf).mockClear();
+    const second = { ...payment, id: 'ch_def456', created: '2026-11-10T12:00:00Z' };
+    await adminInvoicesZip([second], '2026-11', {}, {}, [payment, second]);
+    expect(JSON.stringify(vi.mocked(pdfMake.createPdf).mock.calls[0][0].content)).toContain('Číslo: 20260002');
   });
   it('rejects duplicate invoice numbers in the same ZIP', async () => {
     await expect(adminInvoicesZip([payment, { ...payment, id: 'ch_def456' }], '2026-10', {}, { ch_abc123: '20260001', ch_def456: '20260001' })).rejects.toThrow('jedinečné');

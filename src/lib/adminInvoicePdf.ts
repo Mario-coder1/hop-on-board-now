@@ -4,7 +4,7 @@ import type { TDocumentDefinitions } from 'pdfmake/interfaces';
 import JSZip from 'jszip';
 import { ISSUER } from './invoice';
 import { splitVat, VAT_RATE, formatEurCentsLabel } from './money';
-import { adminInvoiceNumber, invoiceExclusion, invoicesCsv, paymentCents, slovakPaymentDate, type InvoicePayment } from './adminInvoices';
+import { adminInvoiceNumbers, invoiceExclusion, invoicesCsv, paymentCents, slovakPaymentDate, type InvoicePayment } from './adminInvoices';
 
 pdfMake.addVirtualFileSystem(pdfFonts as unknown as Record<string, string>);
 const dateLabel = (date: string) => date.split('-').reverse().join('.');
@@ -12,7 +12,7 @@ export async function adminInvoicePdf(p: InvoicePayment, issueDate: string, numb
   if (invoiceExclusion(p)) throw new Error(invoiceExclusion(p)!);
   const paidDate = slovakPaymentDate(p.created);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(issueDate) || !Number.isFinite(Date.parse(issueDate)) || issueDate < paidDate) throw new Error('Dátum vyhotovenia nesmie byť pred prijatím platby.');
-  if (!number.trim() || number.length > 100) throw new Error('Skontroluj číslo faktúry (najviac 100 znakov).');
+  if (!/^\d{1,20}$/.test(number.trim())) throw new Error('Číslo faktúry môže obsahovať iba číslice (najviac 20).');
   const { baseCents, vatCents } = splitVat(paymentCents(p), VAT_RATE);
   const doc: TDocumentDefinitions = {
     pageSize: 'A4', pageMargins: [40, 40, 40, 40], defaultStyle: { font: 'Roboto', fontSize: 10, color: '#172033' },
@@ -43,18 +43,21 @@ export async function adminInvoicePdf(p: InvoicePayment, issueDate: string, numb
   };
   return pdfMake.createPdf(doc).getBlob();
 }
-export async function adminInvoicesZip(payments: InvoicePayment[], month: string, issueDates: Record<string, string>, numbers: Record<string, string>) {
+export async function adminInvoicesZip(payments: InvoicePayment[], month: string, issueDates: Record<string, string>, numbers: Record<string, string>, numberingRows: InvoicePayment[] = payments) {
   const eligible = payments.filter(p => !invoiceExclusion(p));
   if (!eligible.length) throw new Error('Nie sú dostupné platby na fakturáciu.');
-  const selectedNumbers = eligible.map(p => (numbers[p.id] ?? adminInvoiceNumber(p)).trim());
+  const defaults = adminInvoiceNumbers(numberingRows);
+  const fallback = adminInvoiceNumbers(eligible);
+  const selectedNumbers = eligible.map(p => (numbers[p.id] ?? defaults[p.id] ?? fallback[p.id]).trim());
   if (new Set(selectedNumbers).size !== eligible.length) throw new Error('Čísla faktúr musia byť jedinečné.');
+  const selectedById = Object.fromEntries(eligible.map((p, index) => [p.id, selectedNumbers[index]]));
   const zip = new JSZip();
   const folder = zip.folder(`Faktury-TakeMe-${month}`)!;
   for (const [i, p] of eligible.entries()) {
     const blob = await adminInvoicePdf(p, issueDates[p.id] ?? slovakPaymentDate(p.created), selectedNumbers[i]);
-    folder.file(`Faktura-${p.id}.pdf`, await blob.arrayBuffer());
+    folder.file(`Faktura-${selectedNumbers[i]}.pdf`, await blob.arrayBuffer());
   }
-  folder.file('Prehlad-faktur.csv', invoicesCsv(eligible, issueDates, numbers));
+  folder.file('Prehlad-faktur.csv', invoicesCsv(eligible, issueDates, selectedById));
   folder.file('Informacie.txt', 'Faktúry sa týkajú rezervačných poplatkov TakeMe. Pred zaúčtovaním overte čísla vo vašej evidencii, dátumy a daňový režim. Export nevytvára účtovnú evidenciu ani nemení platby. Refundované platby potrebujú opravné doklady a nie sú fakturované v tomto balíku.');
   return zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
 }

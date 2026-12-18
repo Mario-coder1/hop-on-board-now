@@ -57,11 +57,12 @@ const AdminTaxExport = () => {
   const [month, setMonth] = useState(currentMonth());
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [invoiceYearRows, setInvoiceYearRows] = useState<Row[]>([]);
 
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase.functions.invoke('payments-admin', {
-      body: { action: 'tax_export', month, environment: 'live' },
+      body: { action: 'tax_export', month, environment: 'live', include_invoice_year: true },
     });
     setLoading(false);
     const msg = error?.message || (data as any)?.error;
@@ -69,7 +70,9 @@ const AdminTaxExport = () => {
       toast({ title: 'Chyba', description: msg, variant: 'destructive' });
       return;
     }
-    setRows(((data as any)?.rows as Row[]) || []);
+    const monthRows = ((data as any)?.rows as Row[]) || [];
+    setRows(monthRows);
+    setInvoiceYearRows(((data as any)?.numbering_rows as Row[]) || monthRows);
   };
 
   // Every figure below is computed in integer cents, so the sums and the VAT
@@ -162,7 +165,7 @@ const AdminTaxExport = () => {
                 type="month"
                 disabled={loading}
                 value={month}
-                onChange={(e) => { setMonth(e.target.value); setRows(null); }}
+                onChange={(e) => { setMonth(e.target.value); setRows(null); setInvoiceYearRows([]); }}
                 className="w-[180px]"
               />
             </div>
@@ -180,7 +183,7 @@ const AdminTaxExport = () => {
 
       {rows && (
         <>
-          <AdminInvoiceGenerator key={month + JSON.stringify(rows)} rows={rows} month={month} />
+          <AdminInvoiceGenerator key={month + JSON.stringify(rows)} rows={rows} numberingRows={invoiceYearRows} month={month} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { label: 'Platby (bez plných refundov)', value: String(active.length) },
